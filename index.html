@@ -1,0 +1,1051 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD HTML 4.01//EN" "http://www.w3.org/TR/html4/strict.dtd">
+<html>
+<head>
+  <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+  <meta http-equiv="Content-Style-Type" content="text/css">
+  <title></title>
+  <meta name="Generator" content="Cocoa HTML Writer">
+  <meta name="CocoaVersion" content="2685.7">
+  <style type="text/css">
+    p.p1 {margin: 0.0px 0.0px 0.0px 0.0px; font: 12.0px Helvetica}
+    p.p2 {margin: 0.0px 0.0px 0.0px 0.0px; font: 12.0px Helvetica; min-height: 14.0px}
+  </style>
+</head>
+<body>
+<p class="p1">&lt;!DOCTYPE html&gt;</p>
+<p class="p1">&lt;html lang="ru"&gt;</p>
+<p class="p1">&lt;head&gt;</p>
+<p class="p1">&lt;meta charset="UTF-8"&gt;</p>
+<p class="p1">&lt;meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"&gt;</p>
+<p class="p1">&lt;meta name="apple-mobile-web-app-capable" content="yes"&gt;</p>
+<p class="p1">&lt;meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"&gt;</p>
+<p class="p1">&lt;meta name="apple-mobile-web-app-title" content="DayStream"&gt;</p>
+<p class="p1">&lt;title&gt;DayStream — Поток дня&lt;/title&gt;</p>
+<p class="p1">&lt;style&gt;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>:root {</p>
+<p class="p1"><span class="Apple-converted-space">    </span>--bg: #0B0B0E;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>--surface: rgba(24, 24, 29, 0.88);</p>
+<p class="p1"><span class="Apple-converted-space">    </span>--surface-solid: #18181D;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>--grid: rgba(255, 255, 255, 0.06);</p>
+<p class="p1"><span class="Apple-converted-space">    </span>--axis: rgba(255, 255, 255, 0.14);</p>
+<p class="p1"><span class="Apple-converted-space">    </span>--accent: #FF6B00;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>--select: #3897FF;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>--text: #F2F2F7;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>--muted: #7C7C86;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>}</p>
+<p class="p1"><span class="Apple-converted-space">  </span>* {</p>
+<p class="p1"><span class="Apple-converted-space">    </span>box-sizing: border-box;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>-webkit-tap-highlight-color: transparent;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>user-select: none;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>-webkit-user-select: none;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>-webkit-touch-callout: none;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>}</p>
+<p class="p1"><span class="Apple-converted-space">  </span>html, body {</p>
+<p class="p1"><span class="Apple-converted-space">    </span>margin: 0;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>padding: 0;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>width: 100%;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>height: 100dvh;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>overflow: hidden;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", sans-serif;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>background: var(--bg);</p>
+<p class="p1"><span class="Apple-converted-space">    </span>color: var(--text);</p>
+<p class="p1"><span class="Apple-converted-space">    </span>display: flex;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>flex-direction: column;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">  </span>/* Верхняя панель управления */</p>
+<p class="p1"><span class="Apple-converted-space">  </span>.topbar {</p>
+<p class="p1"><span class="Apple-converted-space">    </span>background: var(--surface);</p>
+<p class="p1"><span class="Apple-converted-space">    </span>backdrop-filter: blur(20px);</p>
+<p class="p1"><span class="Apple-converted-space">    </span>-webkit-backdrop-filter: blur(20px);</p>
+<p class="p1"><span class="Apple-converted-space">    </span>border-bottom: 1px solid rgba(255,255,255,0.08);</p>
+<p class="p1"><span class="Apple-converted-space">    </span>padding: max(10px, env(safe-area-inset-top)) 14px 10px;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>z-index: 50;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>display: flex;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>flex-direction: column;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>gap: 8px;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>}</p>
+<p class="p1"><span class="Apple-converted-space">  </span>.topbar-row {</p>
+<p class="p1"><span class="Apple-converted-space">    </span>display: flex;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>align-items: center;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>justify-content: space-between;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>gap: 8px;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>}</p>
+<p class="p1"><span class="Apple-converted-space">  </span>.brand {</p>
+<p class="p1"><span class="Apple-converted-space">    </span>font-weight: 700;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>font-size: 15px;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>display: flex;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>align-items: center;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>gap: 8px;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>}</p>
+<p class="p1"><span class="Apple-converted-space">  </span>.live-pill {</p>
+<p class="p1"><span class="Apple-converted-space">    </span>display: flex;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>align-items: center;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>gap: 5px;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>font-size: 11px;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>font-weight: 700;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>font-variant-numeric: tabular-nums;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>padding: 3px 8px;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>border-radius: 99px;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>background: rgba(255, 107, 0, 0.16);</p>
+<p class="p1"><span class="Apple-converted-space">    </span>color: var(--accent);</p>
+<p class="p1"><span class="Apple-converted-space">    </span>border: 1px solid rgba(255, 107, 0, 0.35);</p>
+<p class="p1"><span class="Apple-converted-space">    </span>cursor: pointer;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>}</p>
+<p class="p1"><span class="Apple-converted-space">  </span>.live-pill.sim {</p>
+<p class="p1"><span class="Apple-converted-space">    </span>background: rgba(56, 151, 255, 0.16);</p>
+<p class="p1"><span class="Apple-converted-space">    </span>color: var(--select);</p>
+<p class="p1"><span class="Apple-converted-space">    </span>border-color: rgba(56, 151, 255, 0.35);</p>
+<p class="p1"><span class="Apple-converted-space">  </span>}</p>
+<p class="p1"><span class="Apple-converted-space">  </span>.dot-live {</p>
+<p class="p1"><span class="Apple-converted-space">    </span>width: 6px;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>height: 6px;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>border-radius: 50%;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>background: currentColor;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>box-shadow: 0 0 8px currentColor;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>}</p>
+<p class="p1"><span class="Apple-converted-space">  </span>.top-actions {</p>
+<p class="p1"><span class="Apple-converted-space">    </span>display: flex;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>align-items: center;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>gap: 6px;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>}</p>
+<p class="p1"><span class="Apple-converted-space">  </span>.icon-btn {</p>
+<p class="p1"><span class="Apple-converted-space">    </span>border: none;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>background: rgba(255,255,255,0.08);</p>
+<p class="p1"><span class="Apple-converted-space">    </span>color: var(--text);</p>
+<p class="p1"><span class="Apple-converted-space">    </span>padding: 5px 10px;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>font-size: 12px;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>font-weight: 600;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>border-radius: 9px;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>cursor: pointer;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>}</p>
+<p class="p1"><span class="Apple-converted-space">  </span>.icon-btn:active { background: rgba(255,255,255,0.18); }</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">  </span>/* Слайдер предпросмотра времени (появляется при нажатии на время) */</p>
+<p class="p1"><span class="Apple-converted-space">  </span>.sim-bar {</p>
+<p class="p1"><span class="Apple-converted-space">    </span>display: none;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>align-items: center;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>gap: 8px;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>font-size: 11px;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>color: var(--muted);</p>
+<p class="p1"><span class="Apple-converted-space">    </span>padding-top: 2px;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>}</p>
+<p class="p1"><span class="Apple-converted-space">  </span>.sim-bar.open { display: flex; }</p>
+<p class="p1"><span class="Apple-converted-space">  </span>.sim-bar input[type="range"] {</p>
+<p class="p1"><span class="Apple-converted-space">    </span>flex: 1;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>accent-color: var(--select);</p>
+<p class="p1"><span class="Apple-converted-space">    </span>height: 4px;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">  </span>/* Область прокрутки холста */</p>
+<p class="p1"><span class="Apple-converted-space">  </span>.viewport {</p>
+<p class="p1"><span class="Apple-converted-space">    </span>flex: 1;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>overflow: auto;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>position: relative;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>-webkit-overflow-scrolling: touch;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>}</p>
+<p class="p1"><span class="Apple-converted-space">  </span>.canvas-sizer {</p>
+<p class="p1"><span class="Apple-converted-space">    </span>position: relative;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>margin: 0 auto;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>}</p>
+<p class="p1"><span class="Apple-converted-space">  </span>.canvas-wrapper {</p>
+<p class="p1"><span class="Apple-converted-space">    </span>position: absolute;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>left: 0;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>top: 0;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>transform-origin: 0 0;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>background-color: var(--bg);</p>
+<p class="p1"><span class="Apple-converted-space">    </span>background-image: radial-gradient(var(--grid) 1.2px, transparent 1.2px);</p>
+<p class="p1"><span class="Apple-converted-space">    </span>background-size: 20px 20px;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">  </span>/* Центральная вертикальная шкала времени */</p>
+<p class="p1"><span class="Apple-converted-space">  </span>.axis-line {</p>
+<p class="p1"><span class="Apple-converted-space">    </span>position: absolute;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>left: 50%;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>transform: translateX(-50%);</p>
+<p class="p1"><span class="Apple-converted-space">    </span>top: 0;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>bottom: 0;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>width: 2px;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>background: var(--axis);</p>
+<p class="p1"><span class="Apple-converted-space">    </span>pointer-events: none;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>}</p>
+<p class="p1"><span class="Apple-converted-space">  </span>.axis-progress {</p>
+<p class="p1"><span class="Apple-converted-space">    </span>position: absolute;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>left: 50%;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>transform: translateX(-50%);</p>
+<p class="p1"><span class="Apple-converted-space">    </span>top: 0;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>width: 2.5px;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>background: linear-gradient(to bottom, #30D158, var(--accent));</p>
+<p class="p1"><span class="Apple-converted-space">    </span>box-shadow: 0 0 10px rgba(255, 107, 0, 0.35);</p>
+<p class="p1"><span class="Apple-converted-space">    </span>pointer-events: none;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>}</p>
+<p class="p1"><span class="Apple-converted-space">  </span>.hour-mark {</p>
+<p class="p1"><span class="Apple-converted-space">    </span>position: absolute;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>left: 0;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>right: 0;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>display: flex;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>align-items: center;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>justify-content: center;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>pointer-events: none;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>}</p>
+<p class="p1"><span class="Apple-converted-space">  </span>.hour-guide-left, .hour-guide-right {</p>
+<p class="p1"><span class="Apple-converted-space">    </span>flex: 1;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>height: 1px;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>background: rgba(255, 255, 255, 0.035);</p>
+<p class="p1"><span class="Apple-converted-space">  </span>}</p>
+<p class="p1"><span class="Apple-converted-space">  </span>.hour-badge {</p>
+<p class="p1"><span class="Apple-converted-space">    </span>font-size: 10px;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>font-weight: 600;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>font-variant-numeric: tabular-nums;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>color: var(--muted);</p>
+<p class="p1"><span class="Apple-converted-space">    </span>background: var(--bg);</p>
+<p class="p1"><span class="Apple-converted-space">    </span>padding: 1px 6px;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>border-radius: 6px;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>border: 1px solid rgba(255,255,255,0.06);</p>
+<p class="p1"><span class="Apple-converted-space">  </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">  </span>/* Живой центральный маячок */</p>
+<p class="p1"><span class="Apple-converted-space">  </span>.beacon {</p>
+<p class="p1"><span class="Apple-converted-space">    </span>position: absolute;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>left: 0;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>right: 0;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>display: flex;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>align-items: center;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>justify-content: center;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>pointer-events: none;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>z-index: 30;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>transform: translateY(-50%);</p>
+<p class="p1"><span class="Apple-converted-space">  </span>}</p>
+<p class="p1"><span class="Apple-converted-space">  </span>.beacon-ray-left {</p>
+<p class="p1"><span class="Apple-converted-space">    </span>flex: 1;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>height: 1.5px;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>background: linear-gradient(to left, var(--accent), rgba(255,107,0,0.02));</p>
+<p class="p1"><span class="Apple-converted-space">  </span>}</p>
+<p class="p1"><span class="Apple-converted-space">  </span>.beacon-ray-right {</p>
+<p class="p1"><span class="Apple-converted-space">    </span>flex: 1;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>height: 1.5px;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>background: linear-gradient(to right, var(--accent), rgba(255,107,0,0.02));</p>
+<p class="p1"><span class="Apple-converted-space">  </span>}</p>
+<p class="p1"><span class="Apple-converted-space">  </span>.beacon-core {</p>
+<p class="p1"><span class="Apple-converted-space">    </span>display: flex;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>align-items: center;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>gap: 5px;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>background: var(--accent);</p>
+<p class="p1"><span class="Apple-converted-space">    </span>color: #fff;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>font-size: 11px;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>font-weight: 700;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>font-variant-numeric: tabular-nums;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>padding: 3px 9px;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>border-radius: 99px;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>box-shadow: 0 0 16px rgba(255, 107, 0, 0.65);</p>
+<p class="p1"><span class="Apple-converted-space">  </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">  </span>/* Парящие элементы Freeform */</p>
+<p class="p1"><span class="Apple-converted-space">  </span>.ff-item {</p>
+<p class="p1"><span class="Apple-converted-space">    </span>position: absolute;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>padding: 8px;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>margin: -8px;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>touch-action: none;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>transform-origin: top left;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>transition: opacity 0.25s;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>}</p>
+<p class="p1"><span class="Apple-converted-space">  </span>.ff-item.passed {</p>
+<p class="p1"><span class="Apple-converted-space">    </span>opacity: 0.36;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>}</p>
+<p class="p1"><span class="Apple-converted-space">  </span>.ff-item.selected {</p>
+<p class="p1"><span class="Apple-converted-space">    </span>outline: 1.5px solid var(--select);</p>
+<p class="p1"><span class="Apple-converted-space">    </span>border-radius: 8px;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>background: rgba(56, 151, 255, 0.08);</p>
+<p class="p1"><span class="Apple-converted-space">    </span>z-index: 40 !important;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>}</p>
+<p class="p1"><span class="Apple-converted-space">  </span>.ff-item.dragging {</p>
+<p class="p1"><span class="Apple-converted-space">    </span>opacity: 0.95 !important;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>z-index: 45 !important;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>}</p>
+<p class="p1"><span class="Apple-converted-space">  </span>.ff-text {</p>
+<p class="p1"><span class="Apple-converted-space">    </span>white-space: pre-wrap;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>line-height: 1.22;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>letter-spacing: -0.01em;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>pointer-events: none;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>max-width: 210px;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>}</p>
+<p class="p1"><span class="Apple-converted-space">  </span>.ff-img {</p>
+<p class="p1"><span class="Apple-converted-space">    </span>display: block;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>pointer-events: none;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>border-radius: 8px;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>}</p>
+<p class="p1"><span class="Apple-converted-space">  </span>.resize-handle {</p>
+<p class="p1"><span class="Apple-converted-space">    </span>display: none;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>position: absolute;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>right: -13px;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>bottom: -13px;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>width: 26px;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>height: 26px;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>border-radius: 50%;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>background: var(--surface-solid);</p>
+<p class="p1"><span class="Apple-converted-space">    </span>border: 2.5px solid var(--select);</p>
+<p class="p1"><span class="Apple-converted-space">    </span>box-shadow: 0 2px 10px rgba(0,0,0,0.6);</p>
+<p class="p1"><span class="Apple-converted-space">    </span>touch-action: none;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>}</p>
+<p class="p1"><span class="Apple-converted-space">  </span>.ff-item.selected .resize-handle {</p>
+<p class="p1"><span class="Apple-converted-space">    </span>display: block;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">  </span>/* Нижняя плавающая панель инструментов */</p>
+<p class="p1"><span class="Apple-converted-space">  </span>.dock {</p>
+<p class="p1"><span class="Apple-converted-space">    </span>position: fixed;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>bottom: max(16px, env(safe-area-inset-bottom));</p>
+<p class="p1"><span class="Apple-converted-space">    </span>left: 50%;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>transform: translateX(-50%);</p>
+<p class="p1"><span class="Apple-converted-space">    </span>background: rgba(28, 28, 34, 0.92);</p>
+<p class="p1"><span class="Apple-converted-space">    </span>backdrop-filter: blur(20px);</p>
+<p class="p1"><span class="Apple-converted-space">    </span>-webkit-backdrop-filter: blur(20px);</p>
+<p class="p1"><span class="Apple-converted-space">    </span>border: 1px solid rgba(255,255,255,0.1);</p>
+<p class="p1"><span class="Apple-converted-space">    </span>padding: 7px 11px;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>border-radius: 22px;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>display: flex;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>align-items: center;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>gap: 8px;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>box-shadow: 0 12px 32px rgba(0,0,0,0.6);</p>
+<p class="p1"><span class="Apple-converted-space">    </span>z-index: 60;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>}</p>
+<p class="p1"><span class="Apple-converted-space">  </span>.dock-btn {</p>
+<p class="p1"><span class="Apple-converted-space">    </span>border: none;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>background: rgba(255,255,255,0.1);</p>
+<p class="p1"><span class="Apple-converted-space">    </span>color: var(--text);</p>
+<p class="p1"><span class="Apple-converted-space">    </span>font-size: 13px;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>font-weight: 600;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>padding: 8px 13px;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>border-radius: 14px;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>display: flex;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>align-items: center;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>gap: 5px;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>white-space: nowrap;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>cursor: pointer;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>}</p>
+<p class="p1"><span class="Apple-converted-space">  </span>.dock-btn:active { background: rgba(255,255,255,0.22); }</p>
+<p class="p1"><span class="Apple-converted-space">  </span>.dock-btn.primary { background: var(--accent); color: #fff; }</p>
+<p class="p1"><span class="Apple-converted-space">  </span>.dock-btn.danger { background: rgba(255, 69, 58, 0.22); color: #FF6961; }</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">  </span>/* Модальные окна */</p>
+<p class="p1"><span class="Apple-converted-space">  </span>.modal-backdrop {</p>
+<p class="p1"><span class="Apple-converted-space">    </span>display: none;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>position: fixed;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>inset: 0;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>background: rgba(0,0,0,0.65);</p>
+<p class="p1"><span class="Apple-converted-space">    </span>backdrop-filter: blur(6px);</p>
+<p class="p1"><span class="Apple-converted-space">    </span>-webkit-backdrop-filter: blur(6px);</p>
+<p class="p1"><span class="Apple-converted-space">    </span>z-index: 100;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>align-items: center;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>justify-content: center;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>padding: 20px;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>}</p>
+<p class="p1"><span class="Apple-converted-space">  </span>.modal-backdrop.open { display: flex; }</p>
+<p class="p1"><span class="Apple-converted-space">  </span>.modal-card {</p>
+<p class="p1"><span class="Apple-converted-space">    </span>background: #1C1C22;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>border: 1px solid rgba(255,255,255,0.12);</p>
+<p class="p1"><span class="Apple-converted-space">    </span>color: var(--text);</p>
+<p class="p1"><span class="Apple-converted-space">    </span>width: 100%;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>max-width: 340px;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>border-radius: 22px;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>padding: 18px;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>box-shadow: 0 24px 48px rgba(0,0,0,0.6);</p>
+<p class="p1"><span class="Apple-converted-space">  </span>}</p>
+<p class="p1"><span class="Apple-converted-space">  </span>.modal-card h3 { margin: 0 0 12px; font-size: 16px; }</p>
+<p class="p1"><span class="Apple-converted-space">  </span>.modal-card textarea {</p>
+<p class="p1"><span class="Apple-converted-space">    </span>width: 100%;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>height: 84px;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>background: #121216;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>color: var(--text);</p>
+<p class="p1"><span class="Apple-converted-space">    </span>border: 1px solid rgba(255,255,255,0.15);</p>
+<p class="p1"><span class="Apple-converted-space">    </span>border-radius: 12px;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>padding: 10px;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>font-size: 15px;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>font-family: inherit;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>resize: none;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>user-select: text;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>-webkit-user-select: text;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>}</p>
+<p class="p1"><span class="Apple-converted-space">  </span>.color-row {</p>
+<p class="p1"><span class="Apple-converted-space">    </span>display: flex;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>gap: 10px;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>margin: 14px 0;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>align-items: center;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>}</p>
+<p class="p1"><span class="Apple-converted-space">  </span>.swatch {</p>
+<p class="p1"><span class="Apple-converted-space">    </span>width: 28px;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>height: 28px;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>border-radius: 50%;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>border: 2px solid transparent;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>cursor: pointer;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>}</p>
+<p class="p1"><span class="Apple-converted-space">  </span>.swatch.active { border-color: #fff; transform: scale(1.14); }</p>
+<p class="p1"><span class="Apple-converted-space">  </span>.modal-actions {</p>
+<p class="p1"><span class="Apple-converted-space">    </span>display: flex;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>justify-content: flex-end;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>gap: 8px;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>margin-top: 14px;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>}</p>
+<p class="p1"><span class="Apple-converted-space">  </span>.btn-sec {</p>
+<p class="p1"><span class="Apple-converted-space">    </span>border: none;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>background: rgba(255,255,255,0.1);</p>
+<p class="p1"><span class="Apple-converted-space">    </span>color: var(--text);</p>
+<p class="p1"><span class="Apple-converted-space">    </span>padding: 9px 14px;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>border-radius: 11px;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>font-weight: 600;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>}</p>
+<p class="p1"><span class="Apple-converted-space">  </span>.btn-pri {</p>
+<p class="p1"><span class="Apple-converted-space">    </span>border: none;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>background: var(--select);</p>
+<p class="p1"><span class="Apple-converted-space">    </span>color: #fff;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>padding: 9px 16px;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>border-radius: 11px;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>font-weight: 600;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>}</p>
+<p class="p1"><span class="Apple-converted-space">  </span>.menu-list {</p>
+<p class="p1"><span class="Apple-converted-space">    </span>display: flex;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>flex-direction: column;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>gap: 8px;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>}</p>
+<p class="p1"><span class="Apple-converted-space">  </span>.menu-item {</p>
+<p class="p1"><span class="Apple-converted-space">    </span>width: 100%;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>text-align: left;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>border: none;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>background: rgba(255,255,255,0.07);</p>
+<p class="p1"><span class="Apple-converted-space">    </span>color: var(--text);</p>
+<p class="p1"><span class="Apple-converted-space">    </span>padding: 12px 14px;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>border-radius: 12px;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>font-size: 14px;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>font-weight: 600;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>display: flex;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>justify-content: space-between;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>align-items: center;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>}</p>
+<p class="p1">&lt;/style&gt;</p>
+<p class="p1">&lt;/head&gt;</p>
+<p class="p1">&lt;body&gt;</p>
+<p class="p2"><br></p>
+<p class="p1">&lt;div class="topbar"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>&lt;div class="topbar-row"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;div class="brand"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;span&gt;Поток дня&lt;/span&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;button class="live-pill" id="timeModeBtn" title="Нажми для предпросмотра другого времени"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;span class="dot-live"&gt;&lt;/span&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;span id="timeDisplay"&gt;00:00&lt;/span&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;/button&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;div class="top-actions"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;button class="icon-btn" id="centerBeaconBtn"&gt;К маячку&lt;/button&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;button class="icon-btn" id="zoomReset"&gt;100%&lt;/button&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;button class="icon-btn" id="menuBtn"&gt;•••&lt;/button&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>&lt;div class="sim-bar" id="simBar"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;span&gt;Обзор:&lt;/span&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;input type="range" id="timeSlider" min="420" max="1435" value="600"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;button class="icon-btn" id="backToLiveBtn" style="color:var(--accent);"&gt;LIVE&lt;/button&gt;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>&lt;/div&gt;</p>
+<p class="p1">&lt;/div&gt;</p>
+<p class="p2"><br></p>
+<p class="p1">&lt;div class="viewport" id="viewport"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>&lt;div class="canvas-sizer" id="canvasSizer"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;div class="canvas-wrapper" id="canvas"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;div class="axis-line"&gt;&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;div class="axis-progress" id="axisProgress"&gt;&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;div id="gridLayer"&gt;&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;div id="itemsLayer"&gt;&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;div class="beacon" id="beacon"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;span class="beacon-ray-left"&gt;&lt;/span&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;span class="beacon-core" id="beaconTime"&gt;00:00&lt;/span&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;span class="beacon-ray-right"&gt;&lt;/span&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>&lt;/div&gt;</p>
+<p class="p1">&lt;/div&gt;</p>
+<p class="p2"><br></p>
+<p class="p1">&lt;!-- Нижняя панель действий --&gt;</p>
+<p class="p1">&lt;div class="dock"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>&lt;button class="dock-btn primary" id="addTextBtn"&gt;＋ Текст&lt;/button&gt;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>&lt;label class="dock-btn" style="margin:0;"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>🖼 Фото</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;input type="file" id="imageInput" accept="image/*" hidden&gt;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>&lt;/label&gt;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>&lt;button class="dock-btn" id="editBtn" style="display:none;"&gt;✎&lt;/button&gt;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>&lt;button class="dock-btn danger" id="deleteBtn" style="display:none;"&gt;✕&lt;/button&gt;</p>
+<p class="p1">&lt;/div&gt;</p>
+<p class="p2"><br></p>
+<p class="p1">&lt;!-- Модалка текста --&gt;</p>
+<p class="p1">&lt;div class="modal-backdrop" id="textModal"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>&lt;div class="modal-card"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;h3 id="modalTitle"&gt;Новый текст&lt;/h3&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;textarea id="textInput" placeholder="Напиши задачу или заметку..."&gt;&lt;/textarea&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;div class="color-row" id="colorSwatches"&gt;&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;label style="font-size:13px; display:flex; align-items:center; gap:8px; color:var(--muted);"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;input type="checkbox" id="boldCheck" checked&gt; Жирный акцент</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;/label&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;div class="modal-actions"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;button class="btn-sec" id="cancelModal"&gt;Отмена&lt;/button&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;button class="btn-pri" id="saveModal"&gt;Готово&lt;/button&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>&lt;/div&gt;</p>
+<p class="p1">&lt;/div&gt;</p>
+<p class="p2"><br></p>
+<p class="p1">&lt;!-- Модалка меню и резервных копий (iCloud Drive) --&gt;</p>
+<p class="p1">&lt;div class="modal-backdrop" id="menuModal"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>&lt;div class="modal-card"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;h3&gt;Синхронизация и масштаб&lt;/h3&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;div class="menu-list"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;button class="menu-item" id="exportBtn"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;span&gt;Сохранить копию в файл (iCloud)&lt;/span&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;span&gt;↗&lt;/span&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;/button&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;label class="menu-item" style="margin:0;"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;span&gt;Загрузить копию из файла&lt;/span&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;span&gt;↙&lt;/span&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;input type="file" id="importInput" accept=".json,application/json" hidden&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;/label&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;div style="display:flex; gap:8px; margin-top:4px;"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;button class="menu-item" id="zoomOutBtn" style="justify-content:center;"&gt;Зум −&lt;/button&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;button class="menu-item" id="zoomInBtn" style="justify-content:center;"&gt;Зум +&lt;/button&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;div class="modal-actions"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;button class="btn-pri" id="closeMenuBtn" style="width:100%;"&gt;Закрыть&lt;/button&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>&lt;/div&gt;</p>
+<p class="p1">&lt;/div&gt;</p>
+<p class="p2"><br></p>
+<p class="p1">&lt;script&gt;</p>
+<p class="p1">const START_HOUR = 7;</p>
+<p class="p1">const END_HOUR = 24;</p>
+<p class="p1">const PX_PER_MIN = 2.0; // 120px на 1 час</p>
+<p class="p1">const CANVAS_W = 540; // Широкий симметричный холст вокруг центра (270px)</p>
+<p class="p1">const CANVAS_H = (END_HOUR - START_HOUR) * 60 * PX_PER_MIN + 140;</p>
+<p class="p2"><br></p>
+<p class="p1">let zoom = 1.0;</p>
+<p class="p1">let isLive = true;</p>
+<p class="p1">let simMins = 600;</p>
+<p class="p1">let selectedId = null;</p>
+<p class="p1">let editingId = null;</p>
+<p class="p1">let selectedColor = '#F2F2F7';</p>
+<p class="p2"><br></p>
+<p class="p1">// Яркие цвета для тёмной темы</p>
+<p class="p1">const COLORS = ['#F2F2F7', '#409CFF', '#FF7A1A', '#32D74B', '#BF5AF2', '#FF375F'];</p>
+<p class="p2"><br></p>
+<p class="p1">// Стартовый симметричный шаблон вокруг центральной оси (центр = 270px)</p>
+<p class="p1">const DEFAULT_ITEMS = [</p>
+<p class="p1"><span class="Apple-converted-space">  </span>{ id: '1', type: 'text', text: 'Подъём + вода', x: 95, y: 20 * PX_PER_MIN, size: 15, color: '#32D74B', bold: true },</p>
+<p class="p1"><span class="Apple-converted-space">  </span>{ id: '2', type: 'text', text: 'Завтрак', x: 305, y: 50 * PX_PER_MIN, size: 14, color: '#F2F2F7', bold: false },</p>
+<p class="p1"><span class="Apple-converted-space">  </span>{ id: '3', type: 'text', text: 'СТУДИЯ', x: 120, y: 115 * PX_PER_MIN, size: 26, color: '#409CFF', bold: true },</p>
+<p class="p1"><span class="Apple-converted-space">  </span>{ id: '4', type: 'text', text: '• лепка барельефа', x: 305, y: 125 * PX_PER_MIN, size: 13, color: '#F2F2F7', bold: false },</p>
+<p class="p1"><span class="Apple-converted-space">  </span>{ id: '5', type: 'text', text: '• 3D печать деталей', x: 305, y: 150 * PX_PER_MIN, size: 13, color: '#F2F2F7', bold: false },</p>
+<p class="p1"><span class="Apple-converted-space">  </span>{ id: '6', type: 'text', text: '• проверить компрессор', x: 90, y: 170 * PX_PER_MIN, size: 12, color: '#FF7A1A', bold: true },</p>
+<p class="p1"><span class="Apple-converted-space">  </span>{ id: '7', type: 'text', text: 'Обед', x: 170, y: 330 * PX_PER_MIN, size: 17, color: '#BF5AF2', bold: true },</p>
+<p class="p1"><span class="Apple-converted-space">  </span>{ id: '8', type: 'text', text: 'Ужин до 19:00', x: 305, y: 690 * PX_PER_MIN, size: 16, color: '#FF375F', bold: true },</p>
+<p class="p1"><span class="Apple-converted-space">  </span>{ id: '9', type: 'text', text: 'Ч/Б экран + сон', x: 110, y: 840 * PX_PER_MIN, size: 14, color: '#7C7C86', bold: false }</p>
+<p class="p1">];</p>
+<p class="p2"><br></p>
+<p class="p1">let items = [];</p>
+<p class="p2"><br></p>
+<p class="p1">// --- Надёжная база данных IndexedDB (сохраняет даже тяжёлые фото) ---</p>
+<p class="p1">const DB_NAME = 'DayStreamDB';</p>
+<p class="p1">const STORE_NAME = 'board';</p>
+<p class="p2"><br></p>
+<p class="p1">function openDB() {</p>
+<p class="p1"><span class="Apple-converted-space">  </span>return new Promise((resolve, reject) =&gt; {</p>
+<p class="p1"><span class="Apple-converted-space">    </span>const req = indexedDB.open(DB_NAME, 1);</p>
+<p class="p1"><span class="Apple-converted-space">    </span>req.onupgradeneeded = (e) =&gt; {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>e.target.result.createObjectStore(STORE_NAME);</p>
+<p class="p1"><span class="Apple-converted-space">    </span>};</p>
+<p class="p1"><span class="Apple-converted-space">    </span>req.onsuccess = (e) =&gt; resolve(e.target.result);</p>
+<p class="p1"><span class="Apple-converted-space">    </span>req.onerror = (e) =&gt; reject(e.target.error);</p>
+<p class="p1"><span class="Apple-converted-space">  </span>});</p>
+<p class="p1">}</p>
+<p class="p2"><br></p>
+<p class="p1">async function saveToDB() {</p>
+<p class="p1"><span class="Apple-converted-space">  </span>try {</p>
+<p class="p1"><span class="Apple-converted-space">    </span>const db = await openDB();</p>
+<p class="p1"><span class="Apple-converted-space">    </span>const tx = db.transaction(STORE_NAME, 'readwrite');</p>
+<p class="p1"><span class="Apple-converted-space">    </span>tx.objectStore(STORE_NAME).put(items, 'items_v1');</p>
+<p class="p1"><span class="Apple-converted-space">  </span>} catch (err) {</p>
+<p class="p1"><span class="Apple-converted-space">    </span>localStorage.setItem('daystream_backup', JSON.stringify(items));</p>
+<p class="p1"><span class="Apple-converted-space">  </span>}</p>
+<p class="p1">}</p>
+<p class="p2"><br></p>
+<p class="p1">async function loadFromDB() {</p>
+<p class="p1"><span class="Apple-converted-space">  </span>try {</p>
+<p class="p1"><span class="Apple-converted-space">    </span>const db = await openDB();</p>
+<p class="p1"><span class="Apple-converted-space">    </span>return new Promise((resolve) =&gt; {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const tx = db.transaction(STORE_NAME, 'readonly');</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const req = tx.objectStore(STORE_NAME).get('items_v1');</p>
+<p class="p1"><span class="Apple-converted-space">      </span>req.onsuccess = () =&gt; resolve(req.result || null);</p>
+<p class="p1"><span class="Apple-converted-space">      </span>req.onerror = () =&gt; resolve(null);</p>
+<p class="p1"><span class="Apple-converted-space">    </span>});</p>
+<p class="p1"><span class="Apple-converted-space">  </span>} catch (err) {</p>
+<p class="p1"><span class="Apple-converted-space">    </span>return null;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>}</p>
+<p class="p1">}</p>
+<p class="p2"><br></p>
+<p class="p1">// --- Элементы интерфейса ---</p>
+<p class="p1">const viewport = document.getElementById('viewport');</p>
+<p class="p1">const canvasSizer = document.getElementById('canvasSizer');</p>
+<p class="p1">const canvas = document.getElementById('canvas');</p>
+<p class="p1">const gridLayer = document.getElementById('gridLayer');</p>
+<p class="p1">const itemsLayer = document.getElementById('itemsLayer');</p>
+<p class="p1">const beacon = document.getElementById('beacon');</p>
+<p class="p1">const axisProgress = document.getElementById('axisProgress');</p>
+<p class="p1">const timeDisplay = document.getElementById('timeDisplay');</p>
+<p class="p1">const beaconTime = document.getElementById('beaconTime');</p>
+<p class="p1">const timeModeBtn = document.getElementById('timeModeBtn');</p>
+<p class="p1">const simBar = document.getElementById('simBar');</p>
+<p class="p1">const timeSlider = document.getElementById('timeSlider');</p>
+<p class="p2"><br></p>
+<p class="p1">canvas.style.width = CANVAS_W + 'px';</p>
+<p class="p1">canvas.style.height = CANVAS_H + 'px';</p>
+<p class="p1">canvasSizer.style.width = CANVAS_W + 'px';</p>
+<p class="p1">canvasSizer.style.height = CANVAS_H + 'px';</p>
+<p class="p2"><br></p>
+<p class="p1">function getNowMinutes() {</p>
+<p class="p1"><span class="Apple-converted-space">  </span>const d = new Date();</p>
+<p class="p1"><span class="Apple-converted-space">  </span>return d.getHours() * 60 + d.getMinutes() + d.getSeconds() / 60;</p>
+<p class="p1">}</p>
+<p class="p2"><br></p>
+<p class="p1">function getActiveMinutes() {</p>
+<p class="p1"><span class="Apple-converted-space">  </span>return isLive ? getNowMinutes() : simMins;</p>
+<p class="p1">}</p>
+<p class="p2"><br></p>
+<p class="p1">function formatMins(m) {</p>
+<p class="p1"><span class="Apple-converted-space">  </span>const clamped = Math.max(0, m);</p>
+<p class="p1"><span class="Apple-converted-space">  </span>const h = Math.floor(clamped / 60) % 24;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>const min = Math.floor(clamped % 60);</p>
+<p class="p1"><span class="Apple-converted-space">  </span>return String(h).padStart(2, '0') + ':' + String(min).padStart(2, '0');</p>
+<p class="p1">}</p>
+<p class="p2"><br></p>
+<p class="p1">function renderGrid() {</p>
+<p class="p1"><span class="Apple-converted-space">  </span>gridLayer.innerHTML = '';</p>
+<p class="p1"><span class="Apple-converted-space">  </span>for (let h = START_HOUR; h &lt;= END_HOUR; h++) {</p>
+<p class="p1"><span class="Apple-converted-space">    </span>const y = (h - START_HOUR) * 60 * PX_PER_MIN;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>const row = document.createElement('div');</p>
+<p class="p1"><span class="Apple-converted-space">    </span>row.className = 'hour-mark';</p>
+<p class="p1"><span class="Apple-converted-space">    </span>row.style.top = (y - 9) + 'px';</p>
+<p class="p1"><span class="Apple-converted-space">    </span>row.innerHTML = `</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;span class="hour-guide-left"&gt;&lt;/span&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;span class="hour-badge"&gt;${String(h === 24 ? 0 : h).padStart(2, '0')}:00&lt;/span&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;span class="hour-guide-right"&gt;&lt;/span&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>`;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>gridLayer.appendChild(row);</p>
+<p class="p1"><span class="Apple-converted-space">  </span>}</p>
+<p class="p1">}</p>
+<p class="p2"><br></p>
+<p class="p1">let lastMinuteRendered = -1;</p>
+<p class="p2"><br></p>
+<p class="p1">function updateTimeTick(forceRender = false) {</p>
+<p class="p1"><span class="Apple-converted-space">  </span>const activeMins = getActiveMinutes();</p>
+<p class="p1"><span class="Apple-converted-space">  </span>const clampedMins = Math.min(Math.max(activeMins, START_HOUR * 60), END_HOUR * 60);</p>
+<p class="p1"><span class="Apple-converted-space">  </span>const y = (clampedMins - START_HOUR * 60) * PX_PER_MIN;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">  </span>beacon.style.top = y + 'px';</p>
+<p class="p1"><span class="Apple-converted-space">  </span>axisProgress.style.height = Math.max(0, y) + 'px';</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">  </span>const str = formatMins(activeMins);</p>
+<p class="p1"><span class="Apple-converted-space">  </span>timeDisplay.textContent = str;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>beaconTime.textContent = str;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">  </span>const wholeMin = Math.floor(activeMins);</p>
+<p class="p1"><span class="Apple-converted-space">  </span>if (forceRender || wholeMin !== lastMinuteRendered) {</p>
+<p class="p1"><span class="Apple-converted-space">    </span>lastMinuteRendered = wholeMin;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>renderItems();</p>
+<p class="p1"><span class="Apple-converted-space">  </span>}</p>
+<p class="p1">}</p>
+<p class="p2"><br></p>
+<p class="p1">function renderItems() {</p>
+<p class="p1"><span class="Apple-converted-space">  </span>itemsLayer.innerHTML = '';</p>
+<p class="p1"><span class="Apple-converted-space">  </span>const activeMins = getActiveMinutes();</p>
+<p class="p1"><span class="Apple-converted-space">  </span>const beaconY = (activeMins - START_HOUR * 60) * PX_PER_MIN;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">  </span>items.forEach(item =&gt; {</p>
+<p class="p1"><span class="Apple-converted-space">    </span>const el = document.createElement('div');</p>
+<p class="p1"><span class="Apple-converted-space">    </span>el.className = 'ff-item' + (item.y &lt; beaconY - 12 ? ' passed' : '') + (item.id === selectedId ? ' selected' : '');</p>
+<p class="p1"><span class="Apple-converted-space">    </span>el.style.left = item.x + 'px';</p>
+<p class="p1"><span class="Apple-converted-space">    </span>el.style.top = item.y + 'px';</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>if (item.type === 'text') {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const span = document.createElement('div');</p>
+<p class="p1"><span class="Apple-converted-space">      </span>span.className = 'ff-text';</p>
+<p class="p1"><span class="Apple-converted-space">      </span>span.textContent = item.text;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>span.style.fontSize = item.size + 'px';</p>
+<p class="p1"><span class="Apple-converted-space">      </span>span.style.color = item.color;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>span.style.fontWeight = item.bold ? '700' : '400';</p>
+<p class="p1"><span class="Apple-converted-space">      </span>el.appendChild(span);</p>
+<p class="p1"><span class="Apple-converted-space">    </span>} else if (item.type === 'image') {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const img = document.createElement('img');</p>
+<p class="p1"><span class="Apple-converted-space">      </span>img.className = 'ff-img';</p>
+<p class="p1"><span class="Apple-converted-space">      </span>img.src = item.src;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>img.style.width = item.width + 'px';</p>
+<p class="p1"><span class="Apple-converted-space">      </span>el.appendChild(img);</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>const handle = document.createElement('div');</p>
+<p class="p1"><span class="Apple-converted-space">    </span>handle.className = 'resize-handle';</p>
+<p class="p1"><span class="Apple-converted-space">    </span>el.appendChild(handle);</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>// Сенсорное перетаскивание (iOS Touch)</p>
+<p class="p1"><span class="Apple-converted-space">    </span>let isDragging = false;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>let startX = 0, startY = 0, origX = 0, origY = 0;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>el.addEventListener('touchstart', (e) =&gt; {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>if (e.touches.length !== 1 || e.target === handle) return;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>e.stopPropagation();</p>
+<p class="p1"><span class="Apple-converted-space">      </span>e.preventDefault();</p>
+<p class="p1"><span class="Apple-converted-space">      </span>if (selectedId !== item.id) {</p>
+<p class="p1"><span class="Apple-converted-space">        </span>selectedId = item.id;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>updateSelectionUI();</p>
+<p class="p1"><span class="Apple-converted-space">      </span>}</p>
+<p class="p1"><span class="Apple-converted-space">      </span>isDragging = true;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>el.classList.add('dragging');</p>
+<p class="p1"><span class="Apple-converted-space">      </span>startX = e.touches[0].clientX;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>startY = e.touches[0].clientY;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>origX = item.x;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>origY = item.y;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}, { passive: false });</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>el.addEventListener('touchmove', (e) =&gt; {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>if (!isDragging || e.touches.length !== 1) return;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>e.stopPropagation();</p>
+<p class="p1"><span class="Apple-converted-space">      </span>e.preventDefault();</p>
+<p class="p1"><span class="Apple-converted-space">      </span>item.x = Math.max(10, Math.min(CANVAS_W - 40, origX + (e.touches[0].clientX - startX) / zoom));</p>
+<p class="p1"><span class="Apple-converted-space">      </span>item.y = Math.max(0, Math.min(CANVAS_H - 30, origY + (e.touches[0].clientY - startY) / zoom));</p>
+<p class="p1"><span class="Apple-converted-space">      </span>el.style.left = item.x + 'px';</p>
+<p class="p1"><span class="Apple-converted-space">      </span>el.style.top = item.y + 'px';</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}, { passive: false });</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>el.addEventListener('touchend', () =&gt; {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>if (!isDragging) return;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>isDragging = false;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>el.classList.remove('dragging');</p>
+<p class="p1"><span class="Apple-converted-space">      </span>saveToDB();</p>
+<p class="p1"><span class="Apple-converted-space">      </span>renderItems();</p>
+<p class="p1"><span class="Apple-converted-space">    </span>});</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>// Поддержка мыши для MacBook</p>
+<p class="p1"><span class="Apple-converted-space">    </span>el.addEventListener('mousedown', (e) =&gt; {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>if (e.target === handle) return;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>e.stopPropagation();</p>
+<p class="p1"><span class="Apple-converted-space">      </span>selectedId = item.id;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>updateSelectionUI();</p>
+<p class="p1"><span class="Apple-converted-space">      </span>startX = e.clientX;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>startY = e.clientY;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>origX = item.x;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>origY = item.y;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const onMouseMove = (ev) =&gt; {</p>
+<p class="p1"><span class="Apple-converted-space">        </span>item.x = Math.max(10, Math.min(CANVAS_W - 40, origX + (ev.clientX - startX) / zoom));</p>
+<p class="p1"><span class="Apple-converted-space">        </span>item.y = Math.max(0, Math.min(CANVAS_H - 30, origY + (ev.clientY - startY) / zoom));</p>
+<p class="p1"><span class="Apple-converted-space">        </span>el.style.left = item.x + 'px';</p>
+<p class="p1"><span class="Apple-converted-space">        </span>el.style.top = item.y + 'px';</p>
+<p class="p1"><span class="Apple-converted-space">      </span>};</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const onMouseUp = () =&gt; {</p>
+<p class="p1"><span class="Apple-converted-space">        </span>window.removeEventListener('mousemove', onMouseMove);</p>
+<p class="p1"><span class="Apple-converted-space">        </span>window.removeEventListener('mouseup', onMouseUp);</p>
+<p class="p1"><span class="Apple-converted-space">        </span>saveToDB();</p>
+<p class="p1"><span class="Apple-converted-space">        </span>renderItems();</p>
+<p class="p1"><span class="Apple-converted-space">      </span>};</p>
+<p class="p1"><span class="Apple-converted-space">      </span>window.addEventListener('mousemove', onMouseMove);</p>
+<p class="p1"><span class="Apple-converted-space">      </span>window.addEventListener('mouseup', onMouseUp);</p>
+<p class="p1"><span class="Apple-converted-space">    </span>});</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>// Изменение размера за уголок</p>
+<p class="p1"><span class="Apple-converted-space">    </span>const startResize = (clientX) =&gt; {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const origSize = item.type === 'text' ? item.size : item.width;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>return (curX) =&gt; {</p>
+<p class="p1"><span class="Apple-converted-space">        </span>const delta = (curX - clientX) / zoom;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>if (item.type === 'text') {</p>
+<p class="p1"><span class="Apple-converted-space">          </span>item.size = Math.max(10, Math.min(54, origSize + delta * 0.16));</p>
+<p class="p1"><span class="Apple-converted-space">          </span>el.querySelector('.ff-text').style.fontSize = item.size + 'px';</p>
+<p class="p1"><span class="Apple-converted-space">        </span>} else {</p>
+<p class="p1"><span class="Apple-converted-space">          </span>item.width = Math.max(36, Math.min(280, origSize + delta));</p>
+<p class="p1"><span class="Apple-converted-space">          </span>el.querySelector('.ff-img').style.width = item.width + 'px';</p>
+<p class="p1"><span class="Apple-converted-space">        </span>}</p>
+<p class="p1"><span class="Apple-converted-space">      </span>};</p>
+<p class="p1"><span class="Apple-converted-space">    </span>};</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>handle.addEventListener('touchstart', (e) =&gt; {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>e.stopPropagation();</p>
+<p class="p1"><span class="Apple-converted-space">      </span>e.preventDefault();</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const moveFn = startResize(e.touches[0].clientX);</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const onTouchMove = (ev) =&gt; {</p>
+<p class="p1"><span class="Apple-converted-space">        </span>ev.stopPropagation();</p>
+<p class="p1"><span class="Apple-converted-space">        </span>ev.preventDefault();</p>
+<p class="p1"><span class="Apple-converted-space">        </span>if (ev.touches.length === 1) moveFn(ev.touches[0].clientX);</p>
+<p class="p1"><span class="Apple-converted-space">      </span>};</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const onTouchEnd = () =&gt; {</p>
+<p class="p1"><span class="Apple-converted-space">        </span>handle.removeEventListener('touchmove', onTouchMove);</p>
+<p class="p1"><span class="Apple-converted-space">        </span>handle.removeEventListener('touchend', onTouchEnd);</p>
+<p class="p1"><span class="Apple-converted-space">        </span>saveToDB();</p>
+<p class="p1"><span class="Apple-converted-space">      </span>};</p>
+<p class="p1"><span class="Apple-converted-space">      </span>handle.addEventListener('touchmove', onTouchMove, { passive: false });</p>
+<p class="p1"><span class="Apple-converted-space">      </span>handle.addEventListener('touchend', onTouchEnd);</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}, { passive: false });</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>handle.addEventListener('mousedown', (e) =&gt; {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>e.stopPropagation();</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const moveFn = startResize(e.clientX);</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const onMove = (ev) =&gt; moveFn(ev.clientX);</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const onUp = () =&gt; {</p>
+<p class="p1"><span class="Apple-converted-space">        </span>window.removeEventListener('mousemove', onMove);</p>
+<p class="p1"><span class="Apple-converted-space">        </span>window.removeEventListener('mouseup', onUp);</p>
+<p class="p1"><span class="Apple-converted-space">        </span>saveToDB();</p>
+<p class="p1"><span class="Apple-converted-space">      </span>};</p>
+<p class="p1"><span class="Apple-converted-space">      </span>window.addEventListener('mousemove', onMove);</p>
+<p class="p1"><span class="Apple-converted-space">      </span>window.addEventListener('mouseup', onUp);</p>
+<p class="p1"><span class="Apple-converted-space">    </span>});</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>itemsLayer.appendChild(el);</p>
+<p class="p1"><span class="Apple-converted-space">  </span>});</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">  </span>updateDockButtons();</p>
+<p class="p1">}</p>
+<p class="p2"><br></p>
+<p class="p1">function updateSelectionUI() {</p>
+<p class="p1"><span class="Apple-converted-space">  </span>document.querySelectorAll('.ff-item').forEach((node, idx) =&gt; {</p>
+<p class="p1"><span class="Apple-converted-space">    </span>node.classList.toggle('selected', items[idx] &amp;&amp; items[idx].id === selectedId);</p>
+<p class="p1"><span class="Apple-converted-space">  </span>});</p>
+<p class="p1"><span class="Apple-converted-space">  </span>updateDockButtons();</p>
+<p class="p1">}</p>
+<p class="p2"><br></p>
+<p class="p1">function updateDockButtons() {</p>
+<p class="p1"><span class="Apple-converted-space">  </span>const sel = items.find(i =&gt; i.id === selectedId);</p>
+<p class="p1"><span class="Apple-converted-space">  </span>document.getElementById('deleteBtn').style.display = sel ? 'flex' : 'none';</p>
+<p class="p1"><span class="Apple-converted-space">  </span>document.getElementById('editBtn').style.display = (sel &amp;&amp; sel.type === 'text') ? 'flex' : 'none';</p>
+<p class="p1">}</p>
+<p class="p2"><br></p>
+<p class="p1">// Снятие выделения по тапу на пустом месте</p>
+<p class="p1">viewport.addEventListener('touchstart', (e) =&gt; {</p>
+<p class="p1"><span class="Apple-converted-space">  </span>if (e.touches.length === 1 &amp;&amp; !e.target.closest('.ff-item')) {</p>
+<p class="p1"><span class="Apple-converted-space">    </span>if (selectedId) {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>selectedId = null;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>updateSelectionUI();</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}</p>
+<p class="p1"><span class="Apple-converted-space">  </span>}</p>
+<p class="p1">});</p>
+<p class="p1">viewport.addEventListener('mousedown', (e) =&gt; {</p>
+<p class="p1"><span class="Apple-converted-space">  </span>if (!e.target.closest('.ff-item') &amp;&amp; selectedId) {</p>
+<p class="p1"><span class="Apple-converted-space">    </span>selectedId = null;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>updateSelectionUI();</p>
+<p class="p1"><span class="Apple-converted-space">  </span>}</p>
+<p class="p1">});</p>
+<p class="p2"><br></p>
+<p class="p1">// Зум щипком двумя пальцами (Pinch-to-Zoom)</p>
+<p class="p1">let pinchStartDist = 0;</p>
+<p class="p1">let pinchStartZoom = 1.0;</p>
+<p class="p2"><br></p>
+<p class="p1">function getTouchDist(touches) {</p>
+<p class="p1"><span class="Apple-converted-space">  </span>return Math.hypot(touches[0].clientX - touches[1].clientX, touches[0].clientY - touches[1].clientY);</p>
+<p class="p1">}</p>
+<p class="p2"><br></p>
+<p class="p1">viewport.addEventListener('touchstart', (e) =&gt; {</p>
+<p class="p1"><span class="Apple-converted-space">  </span>if (e.touches.length === 2) {</p>
+<p class="p1"><span class="Apple-converted-space">    </span>e.preventDefault();</p>
+<p class="p1"><span class="Apple-converted-space">    </span>pinchStartDist = getTouchDist(e.touches);</p>
+<p class="p1"><span class="Apple-converted-space">    </span>pinchStartZoom = zoom;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>}</p>
+<p class="p1">}, { passive: false });</p>
+<p class="p2"><br></p>
+<p class="p1">viewport.addEventListener('touchmove', (e) =&gt; {</p>
+<p class="p1"><span class="Apple-converted-space">  </span>if (e.touches.length === 2 &amp;&amp; pinchStartDist &gt; 0) {</p>
+<p class="p1"><span class="Apple-converted-space">    </span>e.preventDefault();</p>
+<p class="p1"><span class="Apple-converted-space">    </span>applyZoom(pinchStartZoom * (getTouchDist(e.touches) / pinchStartDist));</p>
+<p class="p1"><span class="Apple-converted-space">  </span>}</p>
+<p class="p1">}, { passive: false });</p>
+<p class="p2"><br></p>
+<p class="p1">function applyZoom(newZoom) {</p>
+<p class="p1"><span class="Apple-converted-space">  </span>zoom = Math.max(0.55, Math.min(2.4, newZoom));</p>
+<p class="p1"><span class="Apple-converted-space">  </span>canvas.style.transform = `scale(${zoom})`;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>canvasSizer.style.width = (CANVAS_W * zoom) + 'px';</p>
+<p class="p1"><span class="Apple-converted-space">  </span>canvasSizer.style.height = (CANVAS_H * zoom) + 'px';</p>
+<p class="p1"><span class="Apple-converted-space">  </span>document.getElementById('zoomReset').textContent = Math.round(zoom * 100) + '%';</p>
+<p class="p1">}</p>
+<p class="p2"><br></p>
+<p class="p1">document.getElementById('zoomReset').onclick = () =&gt; applyZoom(1.0);</p>
+<p class="p1">document.getElementById('zoomInBtn').onclick = () =&gt; applyZoom(zoom + 0.2);</p>
+<p class="p1">document.getElementById('zoomOutBtn').onclick = () =&gt; applyZoom(zoom - 0.2);</p>
+<p class="p2"><br></p>
+<p class="p1">// Центрирование экрана по центральной оси и маячку</p>
+<p class="p1">function centerViewOnBeacon(smooth = true) {</p>
+<p class="p1"><span class="Apple-converted-space">  </span>const activeMins = getActiveMinutes();</p>
+<p class="p1"><span class="Apple-converted-space">  </span>const y = Math.max(0, (activeMins - START_HOUR * 60) * PX_PER_MIN * zoom);</p>
+<p class="p1"><span class="Apple-converted-space">  </span>const targetX = Math.max(0, (CANVAS_W * zoom - viewport.clientWidth) / 2);</p>
+<p class="p1"><span class="Apple-converted-space">  </span>const targetY = Math.max(0, y - viewport.clientHeight * 0.35);</p>
+<p class="p1"><span class="Apple-converted-space">  </span>viewport.scrollTo({ left: targetX, top: targetY, behavior: smooth ? 'smooth' : 'auto' });</p>
+<p class="p1">}</p>
+<p class="p2"><br></p>
+<p class="p1">document.getElementById('centerBeaconBtn').onclick = () =&gt; centerViewOnBeacon(true);</p>
+<p class="p2"><br></p>
+<p class="p1">// Переключатель LIVE / Обзор времени</p>
+<p class="p1">timeModeBtn.onclick = () =&gt; {</p>
+<p class="p1"><span class="Apple-converted-space">  </span>simBar.classList.toggle('open');</p>
+<p class="p1"><span class="Apple-converted-space">  </span>if (simBar.classList.contains('open') &amp;&amp; isLive) {</p>
+<p class="p1"><span class="Apple-converted-space">    </span>isLive = false;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>simMins = Math.min(1435, Math.max(420, Math.floor(getNowMinutes())));</p>
+<p class="p1"><span class="Apple-converted-space">    </span>timeSlider.value = simMins;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>timeModeBtn.classList.add('sim');</p>
+<p class="p1"><span class="Apple-converted-space">    </span>updateTimeTick(true);</p>
+<p class="p1"><span class="Apple-converted-space">  </span>}</p>
+<p class="p1">};</p>
+<p class="p2"><br></p>
+<p class="p1">timeSlider.oninput = (e) =&gt; {</p>
+<p class="p1"><span class="Apple-converted-space">  </span>isLive = false;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>timeModeBtn.classList.add('sim');</p>
+<p class="p1"><span class="Apple-converted-space">  </span>simMins = Number(e.target.value);</p>
+<p class="p1"><span class="Apple-converted-space">  </span>updateTimeTick(true);</p>
+<p class="p1">};</p>
+<p class="p2"><br></p>
+<p class="p1">document.getElementById('backToLiveBtn').onclick = () =&gt; {</p>
+<p class="p1"><span class="Apple-converted-space">  </span>isLive = true;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>timeModeBtn.classList.remove('sim');</p>
+<p class="p1"><span class="Apple-converted-space">  </span>simBar.classList.remove('open');</p>
+<p class="p1"><span class="Apple-converted-space">  </span>updateTimeTick(true);</p>
+<p class="p1"><span class="Apple-converted-space">  </span>centerViewOnBeacon(true);</p>
+<p class="p1">};</p>
+<p class="p2"><br></p>
+<p class="p1">// Удаление элемента</p>
+<p class="p1">document.getElementById('deleteBtn').onclick = () =&gt; {</p>
+<p class="p1"><span class="Apple-converted-space">  </span>items = items.filter(i =&gt; i.id !== selectedId);</p>
+<p class="p1"><span class="Apple-converted-space">  </span>selectedId = null;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>saveToDB();</p>
+<p class="p1"><span class="Apple-converted-space">  </span>renderItems();</p>
+<p class="p1">};</p>
+<p class="p2"><br></p>
+<p class="p1">// Модалка текста</p>
+<p class="p1">const textModal = document.getElementById('textModal');</p>
+<p class="p1">const textInput = document.getElementById('textInput');</p>
+<p class="p1">const boldCheck = document.getElementById('boldCheck');</p>
+<p class="p2"><br></p>
+<p class="p1">function openTextModal(item = null) {</p>
+<p class="p1"><span class="Apple-converted-space">  </span>editingId = item ? item.id : null;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>document.getElementById('modalTitle').textContent = item ? 'Изменить текст' : 'Новый текст';</p>
+<p class="p1"><span class="Apple-converted-space">  </span>textInput.value = item ? item.text : '';</p>
+<p class="p1"><span class="Apple-converted-space">  </span>selectedColor = item ? item.color : '#F2F2F7';</p>
+<p class="p1"><span class="Apple-converted-space">  </span>boldCheck.checked = item ? item.bold : true;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>renderSwatches();</p>
+<p class="p1"><span class="Apple-converted-space">  </span>textModal.classList.add('open');</p>
+<p class="p1"><span class="Apple-converted-space">  </span>setTimeout(() =&gt; textInput.focus(), 60);</p>
+<p class="p1">}</p>
+<p class="p2"><br></p>
+<p class="p1">function renderSwatches() {</p>
+<p class="p1"><span class="Apple-converted-space">  </span>const box = document.getElementById('colorSwatches');</p>
+<p class="p1"><span class="Apple-converted-space">  </span>box.innerHTML = '';</p>
+<p class="p1"><span class="Apple-converted-space">  </span>COLORS.forEach(c =&gt; {</p>
+<p class="p1"><span class="Apple-converted-space">    </span>const s = document.createElement('div');</p>
+<p class="p1"><span class="Apple-converted-space">    </span>s.className = 'swatch' + (c === selectedColor ? ' active' : '');</p>
+<p class="p1"><span class="Apple-converted-space">    </span>s.style.background = c;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>s.onclick = () =&gt; { selectedColor = c; renderSwatches(); };</p>
+<p class="p1"><span class="Apple-converted-space">    </span>box.appendChild(s);</p>
+<p class="p1"><span class="Apple-converted-space">  </span>});</p>
+<p class="p1">}</p>
+<p class="p2"><br></p>
+<p class="p1">document.getElementById('addTextBtn').onclick = () =&gt; openTextModal(null);</p>
+<p class="p1">document.getElementById('editBtn').onclick = () =&gt; {</p>
+<p class="p1"><span class="Apple-converted-space">  </span>const item = items.find(i =&gt; i.id === selectedId);</p>
+<p class="p1"><span class="Apple-converted-space">  </span>if (item) openTextModal(item);</p>
+<p class="p1">};</p>
+<p class="p1">document.getElementById('cancelModal').onclick = () =&gt; textModal.classList.remove('open');</p>
+<p class="p1">document.getElementById('saveModal').onclick = () =&gt; {</p>
+<p class="p1"><span class="Apple-converted-space">  </span>const val = textInput.value.trim();</p>
+<p class="p1"><span class="Apple-converted-space">  </span>if (val) {</p>
+<p class="p1"><span class="Apple-converted-space">    </span>if (editingId) {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const it = items.find(i =&gt; i.id === editingId);</p>
+<p class="p1"><span class="Apple-converted-space">      </span>if (it) { it.text = val; it.color = selectedColor; it.bold = boldCheck.checked; }</p>
+<p class="p1"><span class="Apple-converted-space">    </span>} else {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const yPos = Math.max(20, (getActiveMinutes() - START_HOUR * 60) * PX_PER_MIN + 24);</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const id = String(Date.now());</p>
+<p class="p1"><span class="Apple-converted-space">      </span>items.push({ id, type: 'text', text: val, x: 300, y: yPos, size: 16, color: selectedColor, bold: boldCheck.checked });</p>
+<p class="p1"><span class="Apple-converted-space">      </span>selectedId = id;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}</p>
+<p class="p1"><span class="Apple-converted-space">    </span>saveToDB();</p>
+<p class="p1"><span class="Apple-converted-space">    </span>renderItems();</p>
+<p class="p1"><span class="Apple-converted-space">  </span>}</p>
+<p class="p1"><span class="Apple-converted-space">  </span>textModal.classList.remove('open');</p>
+<p class="p1">};</p>
+<p class="p2"><br></p>
+<p class="p1">// Добавление фото со сжатием для быстрой работы</p>
+<p class="p1">document.getElementById('imageInput').onchange = (e) =&gt; {</p>
+<p class="p1"><span class="Apple-converted-space">  </span>const file = e.target.files[0];</p>
+<p class="p1"><span class="Apple-converted-space">  </span>if (!file) return;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>const reader = new FileReader();</p>
+<p class="p1"><span class="Apple-converted-space">  </span>reader.onload = (ev) =&gt; {</p>
+<p class="p1"><span class="Apple-converted-space">    </span>const img = new Image();</p>
+<p class="p1"><span class="Apple-converted-space">    </span>img.onload = () =&gt; {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const maxDim = 480;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const scale = Math.min(1, maxDim / Math.max(img.width, img.height));</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const c = document.createElement('canvas');</p>
+<p class="p1"><span class="Apple-converted-space">      </span>c.width = img.width * scale;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>c.height = img.height * scale;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const compressedData = c.toDataURL('image/jpeg', 0.82);</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">      </span>const yPos = Math.max(20, (getActiveMinutes() - START_HOUR * 60) * PX_PER_MIN + 24);</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const id = String(Date.now());</p>
+<p class="p1"><span class="Apple-converted-space">      </span>items.push({ id, type: 'image', src: compressedData, x: 110, y: yPos, width: 100 });</p>
+<p class="p1"><span class="Apple-converted-space">      </span>selectedId = id;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>saveToDB();</p>
+<p class="p1"><span class="Apple-converted-space">      </span>renderItems();</p>
+<p class="p1"><span class="Apple-converted-space">    </span>};</p>
+<p class="p1"><span class="Apple-converted-space">    </span>img.src = ev.target.result;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>};</p>
+<p class="p1"><span class="Apple-converted-space">  </span>reader.readAsDataURL(file);</p>
+<p class="p1"><span class="Apple-converted-space">  </span>e.target.value = '';</p>
+<p class="p1">};</p>
+<p class="p2"><br></p>
+<p class="p1">// Меню экспорта / импорта через iCloud Drive</p>
+<p class="p1">const menuModal = document.getElementById('menuModal');</p>
+<p class="p1">document.getElementById('menuBtn').onclick = () =&gt; menuModal.classList.add('open');</p>
+<p class="p1">document.getElementById('closeMenuBtn').onclick = () =&gt; menuModal.classList.remove('open');</p>
+<p class="p2"><br></p>
+<p class="p1">document.getElementById('exportBtn').onclick = () =&gt; {</p>
+<p class="p1"><span class="Apple-converted-space">  </span>const blob = new Blob([JSON.stringify(items)], { type: 'application/json' });</p>
+<p class="p1"><span class="Apple-converted-space">  </span>const url = URL.createObjectURL(blob);</p>
+<p class="p1"><span class="Apple-converted-space">  </span>const a = document.createElement('a');</p>
+<p class="p1"><span class="Apple-converted-space">  </span>a.href = url;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>a.download = 'daystream-board.json';</p>
+<p class="p1"><span class="Apple-converted-space">  </span>a.click();</p>
+<p class="p1"><span class="Apple-converted-space">  </span>URL.revokeObjectURL(url);</p>
+<p class="p1">};</p>
+<p class="p2"><br></p>
+<p class="p1">document.getElementById('importInput').onchange = (e) =&gt; {</p>
+<p class="p1"><span class="Apple-converted-space">  </span>const file = e.target.files[0];</p>
+<p class="p1"><span class="Apple-converted-space">  </span>if (!file) return;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>const reader = new FileReader();</p>
+<p class="p1"><span class="Apple-converted-space">  </span>reader.onload = (ev) =&gt; {</p>
+<p class="p1"><span class="Apple-converted-space">    </span>try {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const parsed = JSON.parse(ev.target.result);</p>
+<p class="p1"><span class="Apple-converted-space">      </span>if (Array.isArray(parsed)) {</p>
+<p class="p1"><span class="Apple-converted-space">        </span>items = parsed;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>selectedId = null;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>saveToDB();</p>
+<p class="p1"><span class="Apple-converted-space">        </span>renderItems();</p>
+<p class="p1"><span class="Apple-converted-space">        </span>menuModal.classList.remove('open');</p>
+<p class="p1"><span class="Apple-converted-space">      </span>}</p>
+<p class="p1"><span class="Apple-converted-space">    </span>} catch (err) {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>alert('Не удалось прочитать файл резервной копии.');</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}</p>
+<p class="p1"><span class="Apple-converted-space">  </span>};</p>
+<p class="p1"><span class="Apple-converted-space">  </span>reader.readAsText(file);</p>
+<p class="p1"><span class="Apple-converted-space">  </span>e.target.value = '';</p>
+<p class="p1">};</p>
+<p class="p2"><br></p>
+<p class="p1">// Запуск приложения</p>
+<p class="p1">(async function init() {</p>
+<p class="p1"><span class="Apple-converted-space">  </span>renderGrid();</p>
+<p class="p1"><span class="Apple-converted-space">  </span>const saved = await loadFromDB();</p>
+<p class="p1"><span class="Apple-converted-space">  </span>items = (saved &amp;&amp; Array.isArray(saved) &amp;&amp; saved.length &gt; 0) ? saved : DEFAULT_ITEMS;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>updateTimeTick(true);</p>
+<p class="p1"><span class="Apple-converted-space">  </span>setTimeout(() =&gt; centerViewOnBeacon(false), 60);</p>
+<p class="p1"><span class="Apple-converted-space">  </span>setInterval(() =&gt; {</p>
+<p class="p1"><span class="Apple-converted-space">    </span>if (isLive) updateTimeTick(false);</p>
+<p class="p1"><span class="Apple-converted-space">  </span>}, 5000);</p>
+<p class="p1">})();</p>
+<p class="p1">&lt;/script&gt;</p>
+<p class="p1">&lt;/body&gt;</p>
+<p class="p1">&lt;/html&gt;</p>
+</body>
+</html>
