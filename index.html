@@ -6,11 +6,13 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="DayStream">
+<link rel="apple-touch-icon" sizes="180x180" href="./icon.png">
+<link rel="icon" type="image/png" href="./icon.png">
 <title>DayStream — Поток дня</title>
 <style>
   :root {
     --bg: #0B0B0E;
-    --surface: rgba(24, 24, 29, 0.88);
+    --header-bg: #141418;
     --surface-solid: #18181D;
     --grid: rgba(255, 255, 255, 0.06);
     --axis: rgba(255, 255, 255, 0.14);
@@ -38,18 +40,18 @@
     display: flex;
     flex-direction: column;
   }
-
-  /* Верхняя панель управления */
   .topbar {
-    background: var(--surface);
-    backdrop-filter: blur(20px);
-    -webkit-backdrop-filter: blur(20px);
-    border-bottom: 1px solid rgba(255,255,255,0.08);
-    padding: max(10px, env(safe-area-inset-top)) 14px 10px;
+    background: var(--header-bg);
+    border-bottom: 1px solid rgba(255,255,255,0.1);
+    padding-top: calc(env(safe-area-inset-top, 20px) + 12px);
+    padding-left: 16px;
+    padding-right: 16px;
+    padding-bottom: 11px;
     z-index: 50;
     display: flex;
     flex-direction: column;
     gap: 8px;
+    flex-shrink: 0;
   }
   .topbar-row {
     display: flex;
@@ -59,29 +61,39 @@
   }
   .brand {
     font-weight: 700;
-    font-size: 15px;
+    font-size: 16px;
     display: flex;
     align-items: center;
     gap: 8px;
   }
+  .sync-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #7C7C86;
+    transition: background 0.3s, box-shadow 0.3s;
+  }
+  .sync-dot.ok { background: #32D74B; box-shadow: 0 0 8px rgba(50, 215, 75, 0.7); }
+  .sync-dot.busy { background: #FFD60A; box-shadow: 0 0 8px rgba(255, 214, 10, 0.7); }
+  .sync-dot.err { background: #FF453A; }
   .live-pill {
     display: flex;
     align-items: center;
     gap: 5px;
-    font-size: 11px;
+    font-size: 12px;
     font-weight: 700;
     font-variant-numeric: tabular-nums;
-    padding: 3px 8px;
+    padding: 4px 9px;
     border-radius: 99px;
-    background: rgba(255, 107, 0, 0.16);
+    background: rgba(255, 107, 0, 0.18);
     color: var(--accent);
-    border: 1px solid rgba(255, 107, 0, 0.35);
+    border: 1px solid rgba(255, 107, 0, 0.4);
     cursor: pointer;
   }
   .live-pill.sim {
-    background: rgba(56, 151, 255, 0.16);
+    background: rgba(56, 151, 255, 0.18);
     color: var(--select);
-    border-color: rgba(56, 151, 255, 0.35);
+    border-color: rgba(56, 151, 255, 0.4);
   }
   .dot-live {
     width: 6px;
@@ -90,24 +102,18 @@
     background: currentColor;
     box-shadow: 0 0 8px currentColor;
   }
-  .top-actions {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-  }
+  .top-actions { display: flex; align-items: center; gap: 6px; }
   .icon-btn {
     border: none;
-    background: rgba(255,255,255,0.08);
+    background: rgba(255,255,255,0.1);
     color: var(--text);
-    padding: 5px 10px;
+    padding: 6px 10px;
     font-size: 12px;
     font-weight: 600;
     border-radius: 9px;
     cursor: pointer;
   }
-  .icon-btn:active { background: rgba(255,255,255,0.18); }
-
-  /* Слайдер предпросмотра времени */
+  .icon-btn:active { background: rgba(255,255,255,0.2); }
   .sim-bar {
     display: none;
     align-items: center;
@@ -117,23 +123,14 @@
     padding-top: 2px;
   }
   .sim-bar.open { display: flex; }
-  .sim-bar input[type="range"] {
-    flex: 1;
-    accent-color: var(--select);
-    height: 4px;
-  }
-
-  /* Область прокрутки холста */
+  .sim-bar input[type="range"] { flex: 1; accent-color: var(--select); height: 4px; }
   .viewport {
     flex: 1;
     overflow: auto;
     position: relative;
     -webkit-overflow-scrolling: touch;
   }
-  .canvas-sizer {
-    position: relative;
-    margin: 0 auto;
-  }
+  .canvas-sizer { position: relative; margin: 0 auto; }
   .canvas-wrapper {
     position: absolute;
     left: 0;
@@ -143,8 +140,6 @@
     background-image: radial-gradient(var(--grid) 1.2px, transparent 1.2px);
     background-size: 20px 20px;
   }
-
-  /* Центральная вертикальная шкала времени */
   .axis-line {
     position: absolute;
     left: 50%;
@@ -189,8 +184,6 @@
     border-radius: 6px;
     border: 1px solid rgba(255,255,255,0.06);
   }
-
-  /* Живой центральный маячок */
   .beacon {
     position: absolute;
     left: 0;
@@ -225,8 +218,6 @@
     border-radius: 99px;
     box-shadow: 0 0 16px rgba(255, 107, 0, 0.65);
   }
-
-  /* Маркер точки вставки при двойном тапе по полю */
   .spawn-pin {
     display: none;
     position: absolute;
@@ -241,29 +232,23 @@
     z-index: 48;
   }
   .spawn-pin.active { display: block; }
-
-  /* Парящие элементы Freeform */
   .ff-item {
     position: absolute;
     padding: 8px;
     margin: -8px;
-    touch-action: none;
     transform-origin: top left;
     transition: opacity 0.25s;
+    touch-action: pan-x pan-y;
   }
-  .ff-item.passed {
-    opacity: 0.36;
-  }
+  .ff-item.passed { opacity: 0.36; }
   .ff-item.selected {
     outline: 1.5px solid var(--select);
     border-radius: 8px;
-    background: rgba(56, 151, 255, 0.08);
+    background: rgba(56, 151, 255, 0.09);
     z-index: 40 !important;
+    touch-action: none;
   }
-  .ff-item.dragging {
-    opacity: 0.95 !important;
-    z-index: 45 !important;
-  }
+  .ff-item.dragging { opacity: 0.95 !important; z-index: 45 !important; }
   .ff-text {
     white-space: pre-wrap;
     line-height: 1.22;
@@ -271,11 +256,7 @@
     pointer-events: none;
     max-width: 210px;
   }
-  .ff-img {
-    display: block;
-    pointer-events: none;
-    border-radius: 8px;
-  }
+  .ff-img { display: block; pointer-events: none; border-radius: 8px; }
   .resize-handle {
     display: none;
     position: absolute;
@@ -289,26 +270,20 @@
     box-shadow: 0 2px 10px rgba(0,0,0,0.6);
     touch-action: none;
   }
-  .ff-item.selected .resize-handle {
-    display: block;
-  }
-
-  /* Нижняя плавающая панель инструментов */
+  .ff-item.selected .resize-handle { display: block; }
   .dock {
     position: fixed;
     bottom: max(16px, env(safe-area-inset-bottom));
     left: 50%;
     transform: translateX(-50%);
-    background: rgba(28, 28, 34, 0.92);
-    backdrop-filter: blur(20px);
-    -webkit-backdrop-filter: blur(20px);
-    border: 1px solid rgba(255,255,255,0.1);
+    background: #1C1C22;
+    border: 1px solid rgba(255,255,255,0.12);
     padding: 7px 11px;
     border-radius: 22px;
     display: flex;
     align-items: center;
     gap: 7px;
-    box-shadow: 0 12px 32px rgba(0,0,0,0.6);
+    box-shadow: 0 12px 32px rgba(0,0,0,0.65);
     z-index: 60;
   }
   .dock-btn {
@@ -328,15 +303,11 @@
   .dock-btn:active { background: rgba(255,255,255,0.22); }
   .dock-btn.primary { background: var(--accent); color: #fff; }
   .dock-btn.danger { background: rgba(255, 69, 58, 0.22); color: #FF6961; }
-
-  /* Модальные окна */
   .modal-backdrop {
     display: none;
     position: fixed;
     inset: 0;
-    background: rgba(0,0,0,0.65);
-    backdrop-filter: blur(6px);
-    -webkit-backdrop-filter: blur(6px);
+    background: rgba(0,0,0,0.68);
     z-index: 100;
     align-items: center;
     justify-content: center;
@@ -351,7 +322,7 @@
     max-width: 340px;
     border-radius: 22px;
     padding: 18px;
-    box-shadow: 0 24px 48px rgba(0,0,0,0.6);
+    box-shadow: 0 24px 48px rgba(0,0,0,0.65);
   }
   .modal-card h3 { margin: 0 0 12px; font-size: 16px; }
   .modal-card textarea {
@@ -368,26 +339,10 @@
     user-select: text;
     -webkit-user-select: text;
   }
-  .color-row {
-    display: flex;
-    gap: 10px;
-    margin: 14px 0;
-    align-items: center;
-  }
-  .swatch {
-    width: 28px;
-    height: 28px;
-    border-radius: 50%;
-    border: 2px solid transparent;
-    cursor: pointer;
-  }
+  .color-row { display: flex; gap: 10px; margin: 14px 0; align-items: center; }
+  .swatch { width: 28px; height: 28px; border-radius: 50%; border: 2px solid transparent; cursor: pointer; }
   .swatch.active { border-color: #fff; transform: scale(1.14); }
-  .modal-actions {
-    display: flex;
-    justify-content: flex-end;
-    gap: 8px;
-    margin-top: 14px;
-  }
+  .modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 14px; }
   .btn-sec {
     border: none;
     background: rgba(255,255,255,0.1);
@@ -404,11 +359,7 @@
     border-radius: 11px;
     font-weight: 600;
   }
-  .menu-list {
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-  }
+  .menu-list { display: flex; flex-direction: column; gap: 8px; }
   .menu-item {
     width: 100%;
     text-align: left;
@@ -423,12 +374,7 @@
     justify-content: space-between;
     align-items: center;
   }
-  .quick-choice-row {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 10px;
-    margin-top: 4px;
-  }
+  .quick-choice-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 4px; }
   .quick-choice-btn {
     border: 1px solid rgba(255,255,255,0.12);
     background: rgba(255,255,255,0.07);
@@ -451,8 +397,9 @@
 <div class="topbar">
   <div class="topbar-row">
     <div class="brand">
+      <span class="sync-dot" id="syncDot"></span>
       <span>Поток дня</span>
-      <button class="live-pill" id="timeModeBtn" title="Нажми для предпросмотра другого времени">
+      <button class="live-pill" id="timeModeBtn">
         <span class="dot-live"></span>
         <span id="timeDisplay">00:00</span>
       </button>
@@ -487,19 +434,17 @@
   </div>
 </div>
 
-<!-- Нижняя панель действий -->
 <div class="dock">
   <button class="dock-btn primary" id="addTextBtn">＋ Текст</button>
   <label class="dock-btn" style="margin:0;">
     🖼 Фото
     <input type="file" id="imageInput" accept="image/*" hidden>
   </label>
-  <button class="dock-btn" id="dupBtn" style="display:none;" title="Дублировать">❐</button>
-  <button class="dock-btn" id="editBtn" style="display:none;" title="Изменить">✎</button>
-  <button class="dock-btn danger" id="deleteBtn" style="display:none;" title="Удалить">✕</button>
+  <button class="dock-btn" id="dupBtn" style="display:none;">❐</button>
+  <button class="dock-btn" id="editBtn" style="display:none;">✎</button>
+  <button class="dock-btn danger" id="deleteBtn" style="display:none;">✕</button>
 </div>
 
-<!-- Модалка быстрого выбора при двойном тапе по пустому месту -->
 <div class="modal-backdrop" id="spawnModal">
   <div class="modal-card">
     <h3 id="spawnModalTitle">Добавить в эту точку</h3>
@@ -520,7 +465,6 @@
   </div>
 </div>
 
-<!-- Модалка текста -->
 <div class="modal-backdrop" id="textModal">
   <div class="modal-card">
     <h3 id="modalTitle">Новый текст</h3>
@@ -536,11 +480,14 @@
   </div>
 </div>
 
-<!-- Модалка меню и резервных копий (iCloud Drive) -->
 <div class="modal-backdrop" id="menuModal">
   <div class="modal-card">
     <h3>Синхронизация и масштаб</h3>
     <div class="menu-list">
+      <button class="menu-item" id="forceSyncBtn">
+        <span>Обновить из облака сейчас</span>
+        <span>↻</span>
+      </button>
       <button class="menu-item" id="exportBtn">
         <span>Сохранить копию в файл (iCloud)</span>
         <span>↗</span>
@@ -562,6 +509,8 @@
 </div>
 
 <script>
+const FIREBASE_URL = "https://daystream-syncc-default-rtdb.europe-west1.firebasedatabase.app/marks_stream_board_94.json";
+
 const START_HOUR = 7;
 const END_HOUR = 24;
 const PX_PER_MIN = 2.0;
@@ -575,15 +524,16 @@ let selectedId = null;
 let editingId = null;
 let selectedColor = '#F2F2F7';
 
-// Координаты вставки по двойному тапу на поле (null = стандартная вставка возле маячка)
 let pendingSpawnCoords = null;
-
-// Для отслеживания двойного тапа по элементам и по пустому полю
 let lastTapTime = 0;
 let lastTapId = null;
 let lastCanvasTapTime = 0;
 let lastCanvasTapX = 0;
 let lastCanvasTapY = 0;
+
+let lastUpdatedAt = 0;
+let isSyncing = false;
+let isInteracting = false;
 
 const COLORS = ['#F2F2F7', '#409CFF', '#FF7A1A', '#32D74B', '#BF5AF2', '#FF375F'];
 
@@ -601,41 +551,88 @@ const DEFAULT_ITEMS = [
 
 let items = [];
 
+const syncDot = document.getElementById('syncDot');
+function setSyncStatus(state) {
+  syncDot.className = 'sync-dot ' + state;
+}
+
 const DB_NAME = 'DayStreamDB';
 const STORE_NAME = 'board';
 
 function openDB() {
   return new Promise((resolve, reject) => {
     const req = indexedDB.open(DB_NAME, 1);
-    req.onupgradeneeded = (e) => {
-      e.target.result.createObjectStore(STORE_NAME);
-    };
+    req.onupgradeneeded = (e) => e.target.result.createObjectStore(STORE_NAME);
     req.onsuccess = (e) => resolve(e.target.result);
     req.onerror = (e) => reject(e.target.error);
   });
 }
 
-async function saveToDB() {
+async function saveLocalCache(payload) {
   try {
     const db = await openDB();
     const tx = db.transaction(STORE_NAME, 'readwrite');
-    tx.objectStore(STORE_NAME).put(items, 'items_v1');
+    tx.objectStore(STORE_NAME).put(payload, 'sync_payload_v1');
   } catch (err) {
-    localStorage.setItem('daystream_backup', JSON.stringify(items));
+    localStorage.setItem('daystream_sync_backup', JSON.stringify(payload));
   }
 }
 
-async function loadFromDB() {
+async function loadLocalCache() {
   try {
     const db = await openDB();
     return new Promise((resolve) => {
       const tx = db.transaction(STORE_NAME, 'readonly');
-      const req = tx.objectStore(STORE_NAME).get('items_v1');
+      const req = tx.objectStore(STORE_NAME).get('sync_payload_v1');
       req.onsuccess = () => resolve(req.result || null);
       req.onerror = () => resolve(null);
     });
   } catch (err) {
     return null;
+  }
+}
+
+async function pushToCloud() {
+  lastUpdatedAt = Date.now();
+  const payload = { items, updatedAt: lastUpdatedAt };
+  await saveLocalCache(payload);
+
+  setSyncStatus('busy');
+  isSyncing = true;
+  try {
+    const res = await fetch(FIREBASE_URL, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    });
+    setSyncStatus(res.ok ? 'ok' : 'err');
+  } catch (e) {
+    setSyncStatus('err');
+  } finally {
+    isSyncing = false;
+  }
+}
+
+async function pullFromCloud(isInitial = false) {
+  if (isSyncing || isInteracting) return;
+  try {
+    const res = await fetch(FIREBASE_URL + '?t=' + Date.now());
+    if (!res.ok) { setSyncStatus('err'); return; }
+    const remote = await res.json();
+    setSyncStatus('ok');
+
+    if (remote && Array.isArray(remote.items)) {
+      if ((remote.updatedAt || 0) > lastUpdatedAt) {
+        items = remote.items;
+        lastUpdatedAt = remote.updatedAt;
+        await saveLocalCache(remote);
+        renderItems();
+      }
+    } else if (isInitial && items.length > 0) {
+      await pushToCloud();
+    }
+  } catch (e) {
+    setSyncStatus('err');
   }
 }
 
@@ -681,11 +678,7 @@ function renderGrid() {
     const row = document.createElement('div');
     row.className = 'hour-mark';
     row.style.top = (y - 9) + 'px';
-    row.innerHTML = `
-      <span class="hour-guide-left"></span>
-      <span class="hour-badge">${String(h === 24 ? 0 : h).padStart(2, '0')}:00</span>
-      <span class="hour-guide-right"></span>
-    `;
+    row.innerHTML = `<span class="hour-guide-left"></span><span class="hour-badge">${String(h === 24 ? 0 : h).padStart(2, '0')}:00</span><span class="hour-guide-right"></span>`;
     gridLayer.appendChild(row);
   }
 }
@@ -717,8 +710,9 @@ function renderItems() {
   const beaconY = (activeMins - START_HOUR * 60) * PX_PER_MIN;
 
   items.forEach(item => {
+    const isSel = item.id === selectedId;
     const el = document.createElement('div');
-    el.className = 'ff-item' + (item.y < beaconY - 12 ? ' passed' : '') + (item.id === selectedId ? ' selected' : '');
+    el.className = 'ff-item' + (item.y < beaconY - 12 ? ' passed' : '') + (isSel ? ' selected' : '');
     el.style.left = item.x + 'px';
     el.style.top = item.y + 'px';
 
@@ -742,7 +736,6 @@ function renderItems() {
     handle.className = 'resize-handle';
     el.appendChild(handle);
 
-    // Сенсорное перетаскивание + двойной тап (iOS Touch)
     let isDragging = false;
     let hasMoved = false;
     let startX = 0, startY = 0, origX = 0, origY = 0;
@@ -750,65 +743,73 @@ function renderItems() {
     el.addEventListener('touchstart', (e) => {
       if (e.touches.length !== 1 || e.target === handle) return;
       e.stopPropagation();
-      e.preventDefault();
-
-      isDragging = true;
-      hasMoved = false;
       startX = e.touches[0].clientX;
       startY = e.touches[0].clientY;
       origX = item.x;
       origY = item.y;
+      hasMoved = false;
 
-      if (selectedId !== item.id) {
-        selectedId = item.id;
-        updateSelectionUI();
+      if (selectedId === item.id) {
+        e.preventDefault();
+        isDragging = true;
+        isInteracting = true;
+        el.classList.add('dragging');
+      } else {
+        isDragging = false;
       }
-      el.classList.add('dragging');
     }, { passive: false });
 
     el.addEventListener('touchmove', (e) => {
-      if (!isDragging || e.touches.length !== 1) return;
-      e.stopPropagation();
-      e.preventDefault();
+      if (e.touches.length !== 1) return;
       const rawDx = e.touches[0].clientX - startX;
       const rawDy = e.touches[0].clientY - startY;
-      if (Math.hypot(rawDx, rawDy) > 5) {
-        hasMoved = true;
+      if (Math.hypot(rawDx, rawDy) > 6) hasMoved = true;
+
+      if (isDragging) {
+        e.stopPropagation();
+        e.preventDefault();
+        item.x = Math.max(10, Math.min(CANVAS_W - 40, origX + rawDx / zoom));
+        item.y = Math.max(0, Math.min(CANVAS_H - 30, origY + rawDy / zoom));
+        el.style.left = item.x + 'px';
+        el.style.top = item.y + 'px';
       }
-      item.x = Math.max(10, Math.min(CANVAS_W - 40, origX + rawDx / zoom));
-      item.y = Math.max(0, Math.min(CANVAS_H - 30, origY + rawDy / zoom));
-      el.style.left = item.x + 'px';
-      el.style.top = item.y + 'px';
     }, { passive: false });
 
-    el.addEventListener('touchend', () => {
-      if (!isDragging) return;
-      isDragging = false;
-      el.classList.remove('dragging');
-
-      if (!hasMoved) {
-        const now = Date.now();
-        if (lastTapId === item.id && (now - lastTapTime) < 340) {
+    el.addEventListener('touchend', (e) => {
+      if (isDragging) {
+        isDragging = false;
+        isInteracting = false;
+        el.classList.remove('dragging');
+        if (hasMoved) {
           lastTapTime = 0;
           lastTapId = null;
-          if (item.type === 'text') {
-            pendingSpawnCoords = null;
-            openTextModal(item);
-            return;
-          }
-        } else {
+          pushToCloud();
+          renderItems();
+          return;
+        }
+      }
+      if (!hasMoved) {
+        e.stopPropagation();
+        const now = Date.now();
+        if (selectedId !== item.id) {
+          selectedId = item.id;
           lastTapTime = now;
           lastTapId = item.id;
+          renderItems();
+        } else {
+          if (lastTapId === item.id && (now - lastTapTime) < 380 && item.type === 'text') {
+            lastTapTime = 0;
+            lastTapId = null;
+            pendingSpawnCoords = null;
+            openTextModal(item);
+          } else {
+            lastTapTime = now;
+            lastTapId = item.id;
+          }
         }
-      } else {
-        lastTapTime = 0;
-        lastTapId = null;
-        saveToDB();
       }
-      renderItems();
     });
 
-    // Поддержка мыши и двойного клика на MacBook
     el.addEventListener('dblclick', (e) => {
       e.stopPropagation();
       if (item.type === 'text') {
@@ -820,8 +821,12 @@ function renderItems() {
     el.addEventListener('mousedown', (e) => {
       if (e.target === handle) return;
       e.stopPropagation();
-      selectedId = item.id;
-      updateSelectionUI();
+      if (selectedId !== item.id) {
+        selectedId = item.id;
+        renderItems();
+        return;
+      }
+      isInteracting = true;
       startX = e.clientX;
       startY = e.clientY;
       origX = item.x;
@@ -838,10 +843,11 @@ function renderItems() {
         el.style.top = item.y + 'px';
       };
       const onMouseUp = () => {
+        isInteracting = false;
         window.removeEventListener('mousemove', onMouseMove);
         window.removeEventListener('mouseup', onMouseUp);
         if (movedMouse) {
-          saveToDB();
+          pushToCloud();
           renderItems();
         }
       };
@@ -849,7 +855,6 @@ function renderItems() {
       window.addEventListener('mouseup', onMouseUp);
     });
 
-    // Изменение размера за уголок
     const startResize = (clientX) => {
       const origSize = item.type === 'text' ? item.size : item.width;
       return (curX) => {
@@ -867,6 +872,7 @@ function renderItems() {
     handle.addEventListener('touchstart', (e) => {
       e.stopPropagation();
       e.preventDefault();
+      isInteracting = true;
       const moveFn = startResize(e.touches[0].clientX);
       const onTouchMove = (ev) => {
         ev.stopPropagation();
@@ -874,9 +880,10 @@ function renderItems() {
         if (ev.touches.length === 1) moveFn(ev.touches[0].clientX);
       };
       const onTouchEnd = () => {
+        isInteracting = false;
         handle.removeEventListener('touchmove', onTouchMove);
         handle.removeEventListener('touchend', onTouchEnd);
-        saveToDB();
+        pushToCloud();
       };
       handle.addEventListener('touchmove', onTouchMove, { passive: false });
       handle.addEventListener('touchend', onTouchEnd);
@@ -884,12 +891,14 @@ function renderItems() {
 
     handle.addEventListener('mousedown', (e) => {
       e.stopPropagation();
+      isInteracting = true;
       const moveFn = startResize(e.clientX);
       const onMove = (ev) => moveFn(ev.clientX);
       const onUp = () => {
+        isInteracting = false;
         window.removeEventListener('mousemove', onMove);
         window.removeEventListener('mouseup', onUp);
-        saveToDB();
+        pushToCloud();
       };
       window.addEventListener('mousemove', onMove);
       window.addEventListener('mouseup', onUp);
@@ -901,13 +910,6 @@ function renderItems() {
   updateDockButtons();
 }
 
-function updateSelectionUI() {
-  document.querySelectorAll('.ff-item').forEach((node, idx) => {
-    node.classList.toggle('selected', items[idx] && items[idx].id === selectedId);
-  });
-  updateDockButtons();
-}
-
 function updateDockButtons() {
   const sel = items.find(i => i.id === selectedId);
   document.getElementById('dupBtn').style.display = sel ? 'flex' : 'none';
@@ -915,7 +917,6 @@ function updateDockButtons() {
   document.getElementById('editBtn').style.display = (sel && sel.type === 'text') ? 'flex' : 'none';
 }
 
-// --- Перевод экранных координат в координаты холста ---
 function clientToCanvasCoords(clientX, clientY) {
   const rect = viewport.getBoundingClientRect();
   const viewX = clientX - rect.left;
@@ -931,7 +932,6 @@ function triggerSpawnAt(x, y) {
   spawnPin.style.left = x + 'px';
   spawnPin.style.top = y + 'px';
   spawnPin.classList.add('active');
-
   const approxMins = START_HOUR * 60 + Math.round(y / PX_PER_MIN);
   document.getElementById('spawnModalTitle').textContent = `Добавить (~${formatMins(approxMins)})`;
   document.getElementById('spawnModal').classList.add('open');
@@ -943,33 +943,26 @@ function clearSpawnState() {
   document.getElementById('spawnModal').classList.remove('open');
 }
 
-// Обработка тапов по пустому полю (снятие выделения + двойной тап для вставки)
-let emptyTouchStartX = 0;
-let emptyTouchStartY = 0;
-let emptyTouchMoved = false;
+let emptyTouchStartX = 0, emptyTouchStartY = 0, emptyTouchMoved = false, touchedOnItem = false;
 
 viewport.addEventListener('touchstart', (e) => {
-  if (e.touches.length === 1 && !e.target.closest('.ff-item')) {
+  if (e.touches.length === 1) {
     emptyTouchStartX = e.touches[0].clientX;
     emptyTouchStartY = e.touches[0].clientY;
     emptyTouchMoved = false;
-    if (selectedId) {
-      selectedId = null;
-      updateSelectionUI();
-    }
+    touchedOnItem = !!e.target.closest('.ff-item');
   }
 });
 
 viewport.addEventListener('touchmove', (e) => {
-  if (e.touches.length === 1) {
-    if (Math.hypot(e.touches[0].clientX - emptyTouchStartX, e.touches[0].clientY - emptyTouchStartY) > 10) {
-      emptyTouchMoved = true;
-    }
+  if (e.touches.length === 1 && Math.hypot(e.touches[0].clientX - emptyTouchStartX, e.touches[0].clientY - emptyTouchStartY) > 8) {
+    emptyTouchMoved = true;
   }
 });
 
 viewport.addEventListener('touchend', (e) => {
-  if (e.touches.length === 0 && !emptyTouchMoved && !e.target.closest('.ff-item')) {
+  if (e.touches.length === 0 && !emptyTouchMoved && !touchedOnItem) {
+    if (selectedId) { selectedId = null; renderItems(); }
     const now = Date.now();
     const dist = Math.hypot(emptyTouchStartX - lastCanvasTapX, emptyTouchStartY - lastCanvasTapY);
     if ((now - lastCanvasTapTime) < 340 && dist < 35) {
@@ -984,7 +977,6 @@ viewport.addEventListener('touchend', (e) => {
   }
 });
 
-// Двойной клик мышью по пустому полю на MacBook
 viewport.addEventListener('dblclick', (e) => {
   if (!e.target.closest('.ff-item')) {
     const pt = clientToCanvasCoords(e.clientX, e.clientY);
@@ -995,80 +987,52 @@ viewport.addEventListener('dblclick', (e) => {
 viewport.addEventListener('mousedown', (e) => {
   if (!e.target.closest('.ff-item') && selectedId) {
     selectedId = null;
-    updateSelectionUI();
+    renderItems();
   }
 });
 
-// Кнопки модалки быстрого добавления (по двойному тапу на холст)
 document.getElementById('cancelSpawnBtn').onclick = clearSpawnState;
-
 document.getElementById('spawnTextChoice').onclick = () => {
   document.getElementById('spawnModal').classList.remove('open');
   openTextModal(null);
 };
-
 document.getElementById('spawnImageInput').onchange = (e) => {
   document.getElementById('spawnModal').classList.remove('open');
   handleImageFileSelect(e.target.files[0]);
   e.target.value = '';
 };
 
-// --- Плавный Pinch-to-Zoom с удержанием фокуса между пальцами ---
-let pinchStartDist = 0;
-let pinchStartZoom = 1.0;
-let pinchCanvasX = 0;
-let pinchCanvasY = 0;
+let pinchStartDist = 0, pinchStartZoom = 1.0, pinchCanvasX = 0, pinchCanvasY = 0;
 
-function getTouchDist(touches) {
-  return Math.hypot(touches[0].clientX - touches[1].clientX, touches[0].clientY - touches[1].clientY);
-}
-
-function getTouchMidpoint(touches) {
-  return {
-    x: (touches[0].clientX + touches[1].clientX) / 2,
-    y: (touches[0].clientY + touches[1].clientY) / 2
-  };
-}
+function getTouchDist(t) { return Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY); }
+function getTouchMidpoint(t) { return { x: (t[0].clientX + t[1].clientX) / 2, y: (t[0].clientY + t[1].clientY) / 2 }; }
 
 viewport.addEventListener('touchstart', (e) => {
   if (e.touches.length === 2) {
     e.preventDefault();
     pinchStartDist = getTouchDist(e.touches);
     pinchStartZoom = zoom;
-
     const rect = viewport.getBoundingClientRect();
     const mid = getTouchMidpoint(e.touches);
-    const viewX = mid.x - rect.left;
-    const viewY = mid.y - rect.top;
-
     const sizerOffsetLeft = canvasSizer.offsetLeft;
-    pinchCanvasX = (viewport.scrollLeft + viewX - sizerOffsetLeft) / zoom;
-    pinchCanvasY = (viewport.scrollTop + viewY) / zoom;
+    pinchCanvasX = (viewport.scrollLeft + (mid.x - rect.left) - sizerOffsetLeft) / zoom;
+    pinchCanvasY = (viewport.scrollTop + (mid.y - rect.top)) / zoom;
   }
 }, { passive: false });
 
 viewport.addEventListener('touchmove', (e) => {
   if (e.touches.length === 2 && pinchStartDist > 0) {
     e.preventDefault();
-    const newZoom = Math.max(0.55, Math.min(2.4, pinchStartZoom * (getTouchDist(e.touches) / pinchStartDist)));
-    applyZoom(newZoom);
-
+    applyZoom(pinchStartZoom * (getTouchDist(e.touches) / pinchStartDist));
     const rect = viewport.getBoundingClientRect();
     const mid = getTouchMidpoint(e.touches);
-    const viewX = mid.x - rect.left;
-    const viewY = mid.y - rect.top;
-
     const sizerOffsetLeft = canvasSizer.offsetLeft;
-    viewport.scrollLeft = pinchCanvasX * zoom + sizerOffsetLeft - viewX;
-    viewport.scrollTop = pinchCanvasY * zoom - viewY;
+    viewport.scrollLeft = pinchCanvasX * zoom + sizerOffsetLeft - (mid.x - rect.left);
+    viewport.scrollTop = pinchCanvasY * zoom - (mid.y - rect.top);
   }
 }, { passive: false });
 
-viewport.addEventListener('touchend', (e) => {
-  if (e.touches.length < 2) {
-    pinchStartDist = 0;
-  }
-});
+viewport.addEventListener('touchend', (e) => { if (e.touches.length < 2) pinchStartDist = 0; });
 
 function applyZoom(newZoom) {
   zoom = Math.max(0.55, Math.min(2.4, newZoom));
@@ -1080,17 +1044,11 @@ function applyZoom(newZoom) {
 
 function zoomAroundViewportCenter(targetZoom) {
   const rect = viewport.getBoundingClientRect();
-  const centerX = rect.width / 2;
-  const centerY = rect.height / 2;
-  const sizerOffsetLeft = canvasSizer.offsetLeft;
-  const cX = (viewport.scrollLeft + centerX - sizerOffsetLeft) / zoom;
-  const cY = (viewport.scrollTop + centerY) / zoom;
-
+  const cX = (viewport.scrollLeft + rect.width / 2 - canvasSizer.offsetLeft) / zoom;
+  const cY = (viewport.scrollTop + rect.height / 2) / zoom;
   applyZoom(targetZoom);
-
-  const newOffsetLeft = canvasSizer.offsetLeft;
-  viewport.scrollLeft = cX * zoom + newOffsetLeft - centerX;
-  viewport.scrollTop = cY * zoom - centerY;
+  viewport.scrollLeft = cX * zoom + canvasSizer.offsetLeft - rect.width / 2;
+  viewport.scrollTop = cY * zoom - rect.height / 2;
 }
 
 document.getElementById('zoomReset').onclick = () => zoomAroundViewportCenter(1.0);
@@ -1098,11 +1056,12 @@ document.getElementById('zoomInBtn').onclick = () => zoomAroundViewportCenter(zo
 document.getElementById('zoomOutBtn').onclick = () => zoomAroundViewportCenter(zoom - 0.2);
 
 function centerViewOnBeacon(smooth = true) {
-  const activeMins = getActiveMinutes();
-  const y = Math.max(0, (activeMins - START_HOUR * 60) * PX_PER_MIN * zoom);
-  const targetX = Math.max(0, (CANVAS_W * zoom - viewport.clientWidth) / 2);
-  const targetY = Math.max(0, y - viewport.clientHeight * 0.35);
-  viewport.scrollTo({ left: targetX, top: targetY, behavior: smooth ? 'smooth' : 'auto' });
+  const y = Math.max(0, (getActiveMinutes() - START_HOUR * 60) * PX_PER_MIN * zoom);
+  viewport.scrollTo({
+    left: Math.max(0, (CANVAS_W * zoom - viewport.clientWidth) / 2),
+    top: Math.max(0, y - viewport.clientHeight * 0.35),
+    behavior: smooth ? 'smooth' : 'auto'
+  });
 }
 
 document.getElementById('centerBeaconBtn').onclick = () => centerViewOnBeacon(true);
@@ -1133,27 +1092,20 @@ document.getElementById('backToLiveBtn').onclick = () => {
   centerViewOnBeacon(true);
 };
 
-// Дублирование выбранного элемента (текста или фото)
 document.getElementById('dupBtn').onclick = () => {
   const orig = items.find(i => i.id === selectedId);
   if (!orig) return;
-  const copy = {
-    ...orig,
-    id: String(Date.now()),
-    x: Math.min(CANVAS_W - 60, orig.x + 18),
-    y: Math.min(CANVAS_H - 40, orig.y + 28)
-  };
+  const copy = { ...orig, id: String(Date.now()), x: Math.min(CANVAS_W - 60, orig.x + 18), y: Math.min(CANVAS_H - 40, orig.y + 28) };
   items.push(copy);
   selectedId = copy.id;
-  saveToDB();
+  pushToCloud();
   renderItems();
 };
 
-// Удаление элемента
 document.getElementById('deleteBtn').onclick = () => {
   items = items.filter(i => i.id !== selectedId);
   selectedId = null;
-  saveToDB();
+  pushToCloud();
   renderItems();
 };
 
@@ -1184,24 +1136,9 @@ function renderSwatches() {
   });
 }
 
-document.getElementById('addTextBtn').onclick = () => {
-  pendingSpawnCoords = null;
-  spawnPin.classList.remove('active');
-  openTextModal(null);
-};
-
-document.getElementById('editBtn').onclick = () => {
-  const item = items.find(i => i.id === selectedId);
-  if (item) {
-    pendingSpawnCoords = null;
-    openTextModal(item);
-  }
-};
-
-document.getElementById('cancelModal').onclick = () => {
-  textModal.classList.remove('open');
-  clearSpawnState();
-};
+document.getElementById('addTextBtn').onclick = () => { pendingSpawnCoords = null; spawnPin.classList.remove('active'); openTextModal(null); };
+document.getElementById('editBtn').onclick = () => { const item = items.find(i => i.id === selectedId); if (item) { pendingSpawnCoords = null; openTextModal(item); } };
+document.getElementById('cancelModal').onclick = () => { textModal.classList.remove('open'); clearSpawnState(); };
 
 document.getElementById('saveModal').onclick = () => {
   const val = textInput.value.trim();
@@ -1211,14 +1148,12 @@ document.getElementById('saveModal').onclick = () => {
       if (it) { it.text = val; it.color = selectedColor; it.bold = boldCheck.checked; }
     } else {
       const spawnX = pendingSpawnCoords ? pendingSpawnCoords.x : 300;
-      const spawnY = pendingSpawnCoords
-        ? pendingSpawnCoords.y
-        : Math.max(20, (getActiveMinutes() - START_HOUR * 60) * PX_PER_MIN + 24);
+      const spawnY = pendingSpawnCoords ? pendingSpawnCoords.y : Math.max(20, (getActiveMinutes() - START_HOUR * 60) * PX_PER_MIN + 24);
       const id = String(Date.now());
       items.push({ id, type: 'text', text: val, x: spawnX, y: spawnY, size: 16, color: selectedColor, bold: boldCheck.checked });
       selectedId = id;
     }
-    saveToDB();
+    pushToCloud();
     renderItems();
   }
   textModal.classList.remove('open');
@@ -1226,31 +1161,26 @@ document.getElementById('saveModal').onclick = () => {
 };
 
 function handleImageFileSelect(file) {
-  if (!file) {
-    clearSpawnState();
-    return;
-  }
+  if (!file) { clearSpawnState(); return; }
   const reader = new FileReader();
   reader.onload = (ev) => {
     const img = new Image();
     img.onload = () => {
-      const maxDim = 480;
+      const maxDim = 380;
       const scale = Math.min(1, maxDim / Math.max(img.width, img.height));
       const c = document.createElement('canvas');
       c.width = img.width * scale;
       c.height = img.height * scale;
       c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
-      const compressedData = c.toDataURL('image/jpeg', 0.82);
+      const compressedData = c.toDataURL('image/jpeg', 0.78);
 
       const spawnX = pendingSpawnCoords ? pendingSpawnCoords.x : 110;
-      const spawnY = pendingSpawnCoords
-        ? pendingSpawnCoords.y
-        : Math.max(20, (getActiveMinutes() - START_HOUR * 60) * PX_PER_MIN + 24);
+      const spawnY = pendingSpawnCoords ? pendingSpawnCoords.y : Math.max(20, (getActiveMinutes() - START_HOUR * 60) * PX_PER_MIN + 24);
       const id = String(Date.now());
       items.push({ id, type: 'image', src: compressedData, x: spawnX, y: spawnY, width: 100 });
       selectedId = id;
       clearSpawnState();
-      saveToDB();
+      pushToCloud();
       renderItems();
     };
     img.src = ev.target.result;
@@ -1268,6 +1198,7 @@ document.getElementById('imageInput').onchange = (e) => {
 const menuModal = document.getElementById('menuModal');
 document.getElementById('menuBtn').onclick = () => menuModal.classList.add('open');
 document.getElementById('closeMenuBtn').onclick = () => menuModal.classList.remove('open');
+document.getElementById('forceSyncBtn').onclick = async () => { await pullFromCloud(false); menuModal.classList.remove('open'); };
 
 document.getElementById('exportBtn').onclick = () => {
   const blob = new Blob([JSON.stringify(items)], { type: 'application/json' });
@@ -1289,7 +1220,7 @@ document.getElementById('importInput').onchange = (e) => {
       if (Array.isArray(parsed)) {
         items = parsed;
         selectedId = null;
-        saveToDB();
+        pushToCloud();
         renderItems();
         menuModal.classList.remove('open');
       }
@@ -1303,13 +1234,20 @@ document.getElementById('importInput').onchange = (e) => {
 
 (async function init() {
   renderGrid();
-  const saved = await loadFromDB();
-  items = (saved && Array.isArray(saved) && saved.length > 0) ? saved : DEFAULT_ITEMS;
+  const cached = await loadLocalCache();
+  if (cached && Array.isArray(cached.items) && cached.items.length > 0) {
+    items = cached.items;
+    lastUpdatedAt = cached.updatedAt || 0;
+  } else {
+    items = DEFAULT_ITEMS;
+    lastUpdatedAt = 0;
+  }
   updateTimeTick(true);
   setTimeout(() => centerViewOnBeacon(false), 60);
-  setInterval(() => {
-    if (isLive) updateTimeTick(false);
-  }, 5000);
+
+  await pullFromCloud(true);
+  setInterval(() => pullFromCloud(false), 3500);
+  setInterval(() => { if (isLive) updateTimeTick(false); }, 5000);
 })();
 </script>
 </body>
