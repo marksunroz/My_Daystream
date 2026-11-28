@@ -10,7 +10,7 @@
 <style>
   :root {
     --bg: #0B0B0E;
-    --surface: rgba(24, 24, 29, 0.88);
+    --header-bg: #141418;
     --surface-solid: #18181D;
     --grid: rgba(255, 255, 255, 0.06);
     --axis: rgba(255, 255, 255, 0.14);
@@ -39,17 +39,19 @@
     flex-direction: column;
   }
 
-  /* Верхняя панель управления */
+  /* Чёткая плотная верхняя панель с отступом под Dynamic Island */
   .topbar {
-    background: var(--surface);
-    backdrop-filter: blur(20px);
-    -webkit-backdrop-filter: blur(20px);
-    border-bottom: 1px solid rgba(255,255,255,0.08);
-    padding: max(10px, env(safe-area-inset-top)) 14px 10px;
+    background: var(--header-bg);
+    border-bottom: 1px solid rgba(255,255,255,0.1);
+    padding-top: calc(env(safe-area-inset-top, 20px) + 12px);
+    padding-left: 16px;
+    padding-right: 16px;
+    padding-bottom: 11px;
     z-index: 50;
     display: flex;
     flex-direction: column;
     gap: 8px;
+    flex-shrink: 0;
   }
   .topbar-row {
     display: flex;
@@ -59,7 +61,7 @@
   }
   .brand {
     font-weight: 700;
-    font-size: 15px;
+    font-size: 16px;
     display: flex;
     align-items: center;
     gap: 8px;
@@ -68,20 +70,20 @@
     display: flex;
     align-items: center;
     gap: 5px;
-    font-size: 11px;
+    font-size: 12px;
     font-weight: 700;
     font-variant-numeric: tabular-nums;
-    padding: 3px 8px;
+    padding: 4px 9px;
     border-radius: 99px;
-    background: rgba(255, 107, 0, 0.16);
+    background: rgba(255, 107, 0, 0.18);
     color: var(--accent);
-    border: 1px solid rgba(255, 107, 0, 0.35);
+    border: 1px solid rgba(255, 107, 0, 0.4);
     cursor: pointer;
   }
   .live-pill.sim {
-    background: rgba(56, 151, 255, 0.16);
+    background: rgba(56, 151, 255, 0.18);
     color: var(--select);
-    border-color: rgba(56, 151, 255, 0.35);
+    border-color: rgba(56, 151, 255, 0.4);
   }
   .dot-live {
     width: 6px;
@@ -97,15 +99,15 @@
   }
   .icon-btn {
     border: none;
-    background: rgba(255,255,255,0.08);
+    background: rgba(255,255,255,0.1);
     color: var(--text);
-    padding: 5px 10px;
+    padding: 6px 10px;
     font-size: 12px;
     font-weight: 600;
     border-radius: 9px;
     cursor: pointer;
   }
-  .icon-btn:active { background: rgba(255,255,255,0.18); }
+  .icon-btn:active { background: rgba(255,255,255,0.2); }
 
   /* Слайдер предпросмотра времени */
   .sim-bar {
@@ -247,9 +249,10 @@
     position: absolute;
     padding: 8px;
     margin: -8px;
-    touch-action: none;
     transform-origin: top left;
     transition: opacity 0.25s;
+    /* По умолчанию разрешаем скролл холста поверх невыделенного элемента */
+    touch-action: pan-x pan-y;
   }
   .ff-item.passed {
     opacity: 0.36;
@@ -257,8 +260,10 @@
   .ff-item.selected {
     outline: 1.5px solid var(--select);
     border-radius: 8px;
-    background: rgba(56, 151, 255, 0.08);
+    background: rgba(56, 151, 255, 0.09);
     z-index: 40 !important;
+    /* Когда элемент выделен — блокируем скролл, чтобы его можно было перетаскивать */
+    touch-action: none;
   }
   .ff-item.dragging {
     opacity: 0.95 !important;
@@ -299,16 +304,14 @@
     bottom: max(16px, env(safe-area-inset-bottom));
     left: 50%;
     transform: translateX(-50%);
-    background: rgba(28, 28, 34, 0.92);
-    backdrop-filter: blur(20px);
-    -webkit-backdrop-filter: blur(20px);
-    border: 1px solid rgba(255,255,255,0.1);
+    background: #1C1C22;
+    border: 1px solid rgba(255,255,255,0.12);
     padding: 7px 11px;
     border-radius: 22px;
     display: flex;
     align-items: center;
     gap: 7px;
-    box-shadow: 0 12px 32px rgba(0,0,0,0.6);
+    box-shadow: 0 12px 32px rgba(0,0,0,0.65);
     z-index: 60;
   }
   .dock-btn {
@@ -334,9 +337,7 @@
     display: none;
     position: fixed;
     inset: 0;
-    background: rgba(0,0,0,0.65);
-    backdrop-filter: blur(6px);
-    -webkit-backdrop-filter: blur(6px);
+    background: rgba(0,0,0,0.68);
     z-index: 100;
     align-items: center;
     justify-content: center;
@@ -351,7 +352,7 @@
     max-width: 340px;
     border-radius: 22px;
     padding: 18px;
-    box-shadow: 0 24px 48px rgba(0,0,0,0.6);
+    box-shadow: 0 24px 48px rgba(0,0,0,0.65);
   }
   .modal-card h3 { margin: 0 0 12px; font-size: 16px; }
   .modal-card textarea {
@@ -575,10 +576,8 @@ let selectedId = null;
 let editingId = null;
 let selectedColor = '#F2F2F7';
 
-// Координаты вставки по двойному тапу на поле (null = стандартная вставка возле маячка)
 let pendingSpawnCoords = null;
 
-// Для отслеживания двойного тапа по элементам и по пустому полю
 let lastTapTime = 0;
 let lastTapId = null;
 let lastCanvasTapTime = 0;
@@ -717,8 +716,9 @@ function renderItems() {
   const beaconY = (activeMins - START_HOUR * 60) * PX_PER_MIN;
 
   items.forEach(item => {
+    const isSel = item.id === selectedId;
     const el = document.createElement('div');
-    el.className = 'ff-item' + (item.y < beaconY - 12 ? ' passed' : '') + (item.id === selectedId ? ' selected' : '');
+    el.className = 'ff-item' + (item.y < beaconY - 12 ? ' passed' : '') + (isSel ? ' selected' : '');
     el.style.left = item.x + 'px';
     el.style.top = item.y + 'px';
 
@@ -742,7 +742,9 @@ function renderItems() {
     handle.className = 'resize-handle';
     el.appendChild(handle);
 
-    // Сенсорное перетаскивание + двойной тап (iOS Touch)
+    // Двухэтапное взаимодействие:
+    // 1. Невыделенный элемент: свайп скроллит канвас, тап — выделяет элемент
+    // 2. Выделенный элемент: перетаскивание двигает элемент, повторный тап — редактирует текст
     let isDragging = false;
     let hasMoved = false;
     let startX = 0, startY = 0, origX = 0, origY = 0;
@@ -750,65 +752,82 @@ function renderItems() {
     el.addEventListener('touchstart', (e) => {
       if (e.touches.length !== 1 || e.target === handle) return;
       e.stopPropagation();
-      e.preventDefault();
 
-      isDragging = true;
-      hasMoved = false;
       startX = e.touches[0].clientX;
       startY = e.touches[0].clientY;
       origX = item.x;
       origY = item.y;
+      hasMoved = false;
 
-      if (selectedId !== item.id) {
-        selectedId = item.id;
-        updateSelectionUI();
+      if (selectedId === item.id) {
+        // Элемент УЖЕ выделен — разрешаем перемещение
+        e.preventDefault();
+        isDragging = true;
+        el.classList.add('dragging');
+      } else {
+        // Элемент НЕ выделен — не блокируем скролл канваса
+        isDragging = false;
       }
-      el.classList.add('dragging');
     }, { passive: false });
 
     el.addEventListener('touchmove', (e) => {
-      if (!isDragging || e.touches.length !== 1) return;
-      e.stopPropagation();
-      e.preventDefault();
+      if (e.touches.length !== 1) return;
       const rawDx = e.touches[0].clientX - startX;
       const rawDy = e.touches[0].clientY - startY;
-      if (Math.hypot(rawDx, rawDy) > 5) {
+      if (Math.hypot(rawDx, rawDy) > 6) {
         hasMoved = true;
       }
-      item.x = Math.max(10, Math.min(CANVAS_W - 40, origX + rawDx / zoom));
-      item.y = Math.max(0, Math.min(CANVAS_H - 30, origY + rawDy / zoom));
-      el.style.left = item.x + 'px';
-      el.style.top = item.y + 'px';
+
+      if (isDragging) {
+        e.stopPropagation();
+        e.preventDefault();
+        item.x = Math.max(10, Math.min(CANVAS_W - 40, origX + rawDx / zoom));
+        item.y = Math.max(0, Math.min(CANVAS_H - 30, origY + rawDy / zoom));
+        el.style.left = item.x + 'px';
+        el.style.top = item.y + 'px';
+      }
     }, { passive: false });
 
-    el.addEventListener('touchend', () => {
-      if (!isDragging) return;
-      isDragging = false;
-      el.classList.remove('dragging');
-
-      if (!hasMoved) {
-        const now = Date.now();
-        if (lastTapId === item.id && (now - lastTapTime) < 340) {
+    el.addEventListener('touchend', (e) => {
+      if (isDragging) {
+        isDragging = false;
+        el.classList.remove('dragging');
+        if (hasMoved) {
           lastTapTime = 0;
           lastTapId = null;
-          if (item.type === 'text') {
-            pendingSpawnCoords = null;
-            openTextModal(item);
-            return;
-          }
-        } else {
+          saveToDB();
+          renderItems();
+          return;
+        }
+      }
+
+      // Если палец не сдвигался (чистый тап)
+      if (!hasMoved) {
+        e.stopPropagation();
+        const now = Date.now();
+
+        if (selectedId !== item.id) {
+          // Первый тап — просто выделяем элемент (появляется рамка)
+          selectedId = item.id;
           lastTapTime = now;
           lastTapId = item.id;
+          renderItems();
+        } else {
+          // Элемент уже был выделен — проверяем двойной тап для редактирования текста
+          if (lastTapId === item.id && (now - lastTapTime) < 380 && item.type === 'text') {
+            lastTapTime = 0;
+            lastTapId = null;
+            pendingSpawnCoords = null;
+            openTextModal(item);
+          } else {
+            lastTapTime = now;
+            lastTapId = item.id;
+          }
         }
-      } else {
-        lastTapTime = 0;
-        lastTapId = null;
-        saveToDB();
       }
-      renderItems();
     });
 
-    // Поддержка мыши и двойного клика на MacBook
+    // Поддержка мыши для MacBook (клик выделяет, зажатие на выделенном двигает)
     el.addEventListener('dblclick', (e) => {
       e.stopPropagation();
       if (item.type === 'text') {
@@ -820,8 +839,12 @@ function renderItems() {
     el.addEventListener('mousedown', (e) => {
       if (e.target === handle) return;
       e.stopPropagation();
-      selectedId = item.id;
-      updateSelectionUI();
+      const wasSelected = (selectedId === item.id);
+      if (!wasSelected) {
+        selectedId = item.id;
+        renderItems();
+        return;
+      }
       startX = e.clientX;
       startY = e.clientY;
       origX = item.x;
@@ -901,13 +924,6 @@ function renderItems() {
   updateDockButtons();
 }
 
-function updateSelectionUI() {
-  document.querySelectorAll('.ff-item').forEach((node, idx) => {
-    node.classList.toggle('selected', items[idx] && items[idx].id === selectedId);
-  });
-  updateDockButtons();
-}
-
 function updateDockButtons() {
   const sel = items.find(i => i.id === selectedId);
   document.getElementById('dupBtn').style.display = sel ? 'flex' : 'none';
@@ -915,7 +931,6 @@ function updateDockButtons() {
   document.getElementById('editBtn').style.display = (sel && sel.type === 'text') ? 'flex' : 'none';
 }
 
-// --- Перевод экранных координат в координаты холста ---
 function clientToCanvasCoords(clientX, clientY) {
   const rect = viewport.getBoundingClientRect();
   const viewX = clientX - rect.left;
@@ -943,33 +958,37 @@ function clearSpawnState() {
   document.getElementById('spawnModal').classList.remove('open');
 }
 
-// Обработка тапов по пустому полю (снятие выделения + двойной тап для вставки)
+// Тапы по пустому полю (снятие выделения + двойной тап для вставки)
 let emptyTouchStartX = 0;
 let emptyTouchStartY = 0;
 let emptyTouchMoved = false;
+let touchedOnItem = false;
 
 viewport.addEventListener('touchstart', (e) => {
-  if (e.touches.length === 1 && !e.target.closest('.ff-item')) {
+  if (e.touches.length === 1) {
     emptyTouchStartX = e.touches[0].clientX;
     emptyTouchStartY = e.touches[0].clientY;
     emptyTouchMoved = false;
-    if (selectedId) {
-      selectedId = null;
-      updateSelectionUI();
-    }
+    touchedOnItem = !!e.target.closest('.ff-item');
   }
 });
 
 viewport.addEventListener('touchmove', (e) => {
   if (e.touches.length === 1) {
-    if (Math.hypot(e.touches[0].clientX - emptyTouchStartX, e.touches[0].clientY - emptyTouchStartY) > 10) {
+    if (Math.hypot(e.touches[0].clientX - emptyTouchStartX, e.touches[0].clientY - emptyTouchStartY) > 8) {
       emptyTouchMoved = true;
     }
   }
 });
 
 viewport.addEventListener('touchend', (e) => {
-  if (e.touches.length === 0 && !emptyTouchMoved && !e.target.closest('.ff-item')) {
+  if (e.touches.length === 0 && !emptyTouchMoved && !touchedOnItem) {
+    // Чистый тап по пустому месту снимает выделение с любого элемента
+    if (selectedId) {
+      selectedId = null;
+      renderItems();
+    }
+
     const now = Date.now();
     const dist = Math.hypot(emptyTouchStartX - lastCanvasTapX, emptyTouchStartY - lastCanvasTapY);
     if ((now - lastCanvasTapTime) < 340 && dist < 35) {
@@ -984,7 +1003,6 @@ viewport.addEventListener('touchend', (e) => {
   }
 });
 
-// Двойной клик мышью по пустому полю на MacBook
 viewport.addEventListener('dblclick', (e) => {
   if (!e.target.closest('.ff-item')) {
     const pt = clientToCanvasCoords(e.clientX, e.clientY);
@@ -995,11 +1013,10 @@ viewport.addEventListener('dblclick', (e) => {
 viewport.addEventListener('mousedown', (e) => {
   if (!e.target.closest('.ff-item') && selectedId) {
     selectedId = null;
-    updateSelectionUI();
+    renderItems();
   }
 });
 
-// Кнопки модалки быстрого добавления (по двойному тапу на холст)
 document.getElementById('cancelSpawnBtn').onclick = clearSpawnState;
 
 document.getElementById('spawnTextChoice').onclick = () => {
@@ -1013,7 +1030,7 @@ document.getElementById('spawnImageInput').onchange = (e) => {
   e.target.value = '';
 };
 
-// --- Плавный Pinch-to-Zoom с удержанием фокуса между пальцами ---
+// Pinch-to-Zoom с удержанием фокуса между пальцами
 let pinchStartDist = 0;
 let pinchStartZoom = 1.0;
 let pinchCanvasX = 0;
@@ -1133,7 +1150,7 @@ document.getElementById('backToLiveBtn').onclick = () => {
   centerViewOnBeacon(true);
 };
 
-// Дублирование выбранного элемента (текста или фото)
+// Дублирование выбранного элемента
 document.getElementById('dupBtn').onclick = () => {
   const orig = items.find(i => i.id === selectedId);
   if (!orig) return;
@@ -1149,7 +1166,6 @@ document.getElementById('dupBtn').onclick = () => {
   renderItems();
 };
 
-// Удаление элемента
 document.getElementById('deleteBtn').onclick = () => {
   items = items.filter(i => i.id !== selectedId);
   selectedId = null;
