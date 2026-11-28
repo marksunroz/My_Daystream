@@ -107,7 +107,7 @@
   }
   .icon-btn:active { background: rgba(255,255,255,0.18); }
 
-  /* Слайдер предпросмотра времени (появляется при нажатии на время) */
+  /* Слайдер предпросмотра времени */
   .sim-bar {
     display: none;
     align-items: center;
@@ -504,8 +504,8 @@
 <script>
 const START_HOUR = 7;
 const END_HOUR = 24;
-const PX_PER_MIN = 2.0; // 120px на 1 час
-const CANVAS_W = 540; // Широкий симметричный холст вокруг центра (270px)
+const PX_PER_MIN = 2.0;
+const CANVAS_W = 540;
 const CANVAS_H = (END_HOUR - START_HOUR) * 60 * PX_PER_MIN + 140;
 
 let zoom = 1.0;
@@ -515,10 +515,12 @@ let selectedId = null;
 let editingId = null;
 let selectedColor = '#F2F2F7';
 
-// Яркие цвета для тёмной темы
+// Для отслеживания двойного тапа
+let lastTapTime = 0;
+let lastTapId = null;
+
 const COLORS = ['#F2F2F7', '#409CFF', '#FF7A1A', '#32D74B', '#BF5AF2', '#FF375F'];
 
-// Стартовый симметричный шаблон вокруг центральной оси (центр = 270px)
 const DEFAULT_ITEMS = [
   { id: '1', type: 'text', text: 'Подъём + вода', x: 95, y: 20 * PX_PER_MIN, size: 15, color: '#32D74B', bold: true },
   { id: '2', type: 'text', text: 'Завтрак', x: 305, y: 50 * PX_PER_MIN, size: 14, color: '#F2F2F7', bold: false },
@@ -533,7 +535,6 @@ const DEFAULT_ITEMS = [
 
 let items = [];
 
-// --- Надёжная база данных IndexedDB (сохраняет даже тяжёлые фото) ---
 const DB_NAME = 'DayStreamDB';
 const STORE_NAME = 'board';
 
@@ -572,7 +573,6 @@ async function loadFromDB() {
   }
 }
 
-// --- Элементы интерфейса ---
 const viewport = document.getElementById('viewport');
 const canvasSizer = document.getElementById('canvasSizer');
 const canvas = document.getElementById('canvas');
@@ -675,32 +675,41 @@ function renderItems() {
     handle.className = 'resize-handle';
     el.appendChild(handle);
 
-    // Сенсорное перетаскивание (iOS Touch)
+    // Сенсорное перетаскивание + двойной тап (iOS Touch)
     let isDragging = false;
+    let hasMoved = false;
     let startX = 0, startY = 0, origX = 0, origY = 0;
 
     el.addEventListener('touchstart', (e) => {
       if (e.touches.length !== 1 || e.target === handle) return;
       e.stopPropagation();
       e.preventDefault();
-      if (selectedId !== item.id) {
-        selectedId = item.id;
-        updateSelectionUI();
-      }
+
       isDragging = true;
-      el.classList.add('dragging');
+      hasMoved = false;
       startX = e.touches[0].clientX;
       startY = e.touches[0].clientY;
       origX = item.x;
       origY = item.y;
+
+      if (selectedId !== item.id) {
+        selectedId = item.id;
+        updateSelectionUI();
+      }
+      el.classList.add('dragging');
     }, { passive: false });
 
     el.addEventListener('touchmove', (e) => {
       if (!isDragging || e.touches.length !== 1) return;
       e.stopPropagation();
       e.preventDefault();
-      item.x = Math.max(10, Math.min(CANVAS_W - 40, origX + (e.touches[0].clientX - startX) / zoom));
-      item.y = Math.max(0, Math.min(CANVAS_H - 30, origY + (e.touches[0].clientY - startY) / zoom));
+      const rawDx = e.touches[0].clientX - startX;
+      const rawDy = e.touches[0].clientY - startY;
+      if (Math.hypot(rawDx, rawDy) > 5) {
+        hasMoved = true;
+      }
+      item.x = Math.max(10, Math.min(CANVAS_W - 40, origX + rawDx / zoom));
+      item.y = Math.max(0, Math.min(CANVAS_H - 30, origY + rawDy / zoom));
       el.style.left = item.x + 'px';
       el.style.top = item.y + 'px';
     }, { passive: false });
@@ -709,11 +718,35 @@ function renderItems() {
       if (!isDragging) return;
       isDragging = false;
       el.classList.remove('dragging');
-      saveToDB();
+
+      // Проверка на двойной тап без сдвига
+      if (!hasMoved) {
+        const now = Date.now();
+        if (lastTapId === item.id && (now - lastTapTime) < 340) {
+          lastTapTime = 0;
+          lastTapId = null;
+          if (item.type === 'text') {
+            openTextModal(item);
+            return;
+          }
+        } else {
+          lastTapTime = now;
+          lastTapId = item.id;
+        }
+      } else {
+        lastTapTime = 0;
+        lastTapId = null;
+        saveToDB();
+      }
       renderItems();
     });
 
-    // Поддержка мыши для MacBook
+    // Поддержка мыши и двойного клика на MacBook
+    el.addEventListener('dblclick', (e) => {
+      e.stopPropagation();
+      if (item.type === 'text') openTextModal(item);
+    });
+
     el.addEventListener('mousedown', (e) => {
       if (e.target === handle) return;
       e.stopPropagation();
@@ -723,17 +756,24 @@ function renderItems() {
       startY = e.clientY;
       origX = item.x;
       origY = item.y;
+      let movedMouse = false;
+
       const onMouseMove = (ev) => {
-        item.x = Math.max(10, Math.min(CANVAS_W - 40, origX + (ev.clientX - startX) / zoom));
-        item.y = Math.max(0, Math.min(CANVAS_H - 30, origY + (ev.clientY - startY) / zoom));
+        const dx = ev.clientX - startX;
+        const dy = ev.clientY - startY;
+        if (Math.hypot(dx, dy) > 4) movedMouse = true;
+        item.x = Math.max(10, Math.min(CANVAS_W - 40, origX + dx / zoom));
+        item.y = Math.max(0, Math.min(CANVAS_H - 30, origY + dy / zoom));
         el.style.left = item.x + 'px';
         el.style.top = item.y + 'px';
       };
       const onMouseUp = () => {
         window.removeEventListener('mousemove', onMouseMove);
         window.removeEventListener('mouseup', onMouseUp);
-        saveToDB();
-        renderItems();
+        if (movedMouse) {
+          saveToDB();
+          renderItems();
+        }
       };
       window.addEventListener('mousemove', onMouseMove);
       window.addEventListener('mouseup', onMouseUp);
@@ -820,12 +860,21 @@ viewport.addEventListener('mousedown', (e) => {
   }
 });
 
-// Зум щипком двумя пальцами (Pinch-to-Zoom)
+// --- Плавный Pinch-to-Zoom с удержанием фокуса строго между двумя пальцами ---
 let pinchStartDist = 0;
 let pinchStartZoom = 1.0;
+let pinchCanvasX = 0;
+let pinchCanvasY = 0;
 
 function getTouchDist(touches) {
   return Math.hypot(touches[0].clientX - touches[1].clientX, touches[0].clientY - touches[1].clientY);
+}
+
+function getTouchMidpoint(touches) {
+  return {
+    x: (touches[0].clientX + touches[1].clientX) / 2,
+    y: (touches[0].clientY + touches[1].clientY) / 2
+  };
 }
 
 viewport.addEventListener('touchstart', (e) => {
@@ -833,15 +882,42 @@ viewport.addEventListener('touchstart', (e) => {
     e.preventDefault();
     pinchStartDist = getTouchDist(e.touches);
     pinchStartZoom = zoom;
+
+    const rect = viewport.getBoundingClientRect();
+    const mid = getTouchMidpoint(e.touches);
+    const viewX = mid.x - rect.left;
+    const viewY = mid.y - rect.top;
+
+    // Запоминаем точку на самом холсте прямо под центром щипка
+    const sizerOffsetLeft = canvasSizer.offsetLeft;
+    pinchCanvasX = (viewport.scrollLeft + viewX - sizerOffsetLeft) / zoom;
+    pinchCanvasY = (viewport.scrollTop + viewY) / zoom;
   }
 }, { passive: false });
 
 viewport.addEventListener('touchmove', (e) => {
   if (e.touches.length === 2 && pinchStartDist > 0) {
     e.preventDefault();
-    applyZoom(pinchStartZoom * (getTouchDist(e.touches) / pinchStartDist));
+    const newZoom = Math.max(0.55, Math.min(2.4, pinchStartZoom * (getTouchDist(e.touches) / pinchStartDist)));
+    applyZoom(newZoom);
+
+    const rect = viewport.getBoundingClientRect();
+    const mid = getTouchMidpoint(e.touches);
+    const viewX = mid.x - rect.left;
+    const viewY = mid.y - rect.top;
+
+    // Корректируем прокрутку так, чтобы точка под пальцами оставалась на месте
+    const sizerOffsetLeft = canvasSizer.offsetLeft;
+    viewport.scrollLeft = pinchCanvasX * zoom + sizerOffsetLeft - viewX;
+    viewport.scrollTop = pinchCanvasY * zoom - viewY;
   }
 }, { passive: false });
+
+viewport.addEventListener('touchend', (e) => {
+  if (e.touches.length < 2) {
+    pinchStartDist = 0;
+  }
+});
 
 function applyZoom(newZoom) {
   zoom = Math.max(0.55, Math.min(2.4, newZoom));
@@ -851,11 +927,25 @@ function applyZoom(newZoom) {
   document.getElementById('zoomReset').textContent = Math.round(zoom * 100) + '%';
 }
 
-document.getElementById('zoomReset').onclick = () => applyZoom(1.0);
-document.getElementById('zoomInBtn').onclick = () => applyZoom(zoom + 0.2);
-document.getElementById('zoomOutBtn').onclick = () => applyZoom(zoom - 0.2);
+function zoomAroundViewportCenter(targetZoom) {
+  const rect = viewport.getBoundingClientRect();
+  const centerX = rect.width / 2;
+  const centerY = rect.height / 2;
+  const sizerOffsetLeft = canvasSizer.offsetLeft;
+  const cX = (viewport.scrollLeft + centerX - sizerOffsetLeft) / zoom;
+  const cY = (viewport.scrollTop + centerY) / zoom;
 
-// Центрирование экрана по центральной оси и маячку
+  applyZoom(targetZoom);
+
+  const newOffsetLeft = canvasSizer.offsetLeft;
+  viewport.scrollLeft = cX * zoom + newOffsetLeft - centerX;
+  viewport.scrollTop = cY * zoom - centerY;
+}
+
+document.getElementById('zoomReset').onclick = () => zoomAroundViewportCenter(1.0);
+document.getElementById('zoomInBtn').onclick = () => zoomAroundViewportCenter(zoom + 0.2);
+document.getElementById('zoomOutBtn').onclick = () => zoomAroundViewportCenter(zoom - 0.2);
+
 function centerViewOnBeacon(smooth = true) {
   const activeMins = getActiveMinutes();
   const y = Math.max(0, (activeMins - START_HOUR * 60) * PX_PER_MIN * zoom);
@@ -866,7 +956,6 @@ function centerViewOnBeacon(smooth = true) {
 
 document.getElementById('centerBeaconBtn').onclick = () => centerViewOnBeacon(true);
 
-// Переключатель LIVE / Обзор времени
 timeModeBtn.onclick = () => {
   simBar.classList.toggle('open');
   if (simBar.classList.contains('open') && isLive) {
@@ -893,7 +982,6 @@ document.getElementById('backToLiveBtn').onclick = () => {
   centerViewOnBeacon(true);
 };
 
-// Удаление элемента
 document.getElementById('deleteBtn').onclick = () => {
   items = items.filter(i => i.id !== selectedId);
   selectedId = null;
@@ -901,7 +989,6 @@ document.getElementById('deleteBtn').onclick = () => {
   renderItems();
 };
 
-// Модалка текста
 const textModal = document.getElementById('textModal');
 const textInput = document.getElementById('textInput');
 const boldCheck = document.getElementById('boldCheck');
@@ -953,7 +1040,6 @@ document.getElementById('saveModal').onclick = () => {
   textModal.classList.remove('open');
 };
 
-// Добавление фото со сжатием для быстрой работы
 document.getElementById('imageInput').onchange = (e) => {
   const file = e.target.files[0];
   if (!file) return;
@@ -982,7 +1068,6 @@ document.getElementById('imageInput').onchange = (e) => {
   e.target.value = '';
 };
 
-// Меню экспорта / импорта через iCloud Drive
 const menuModal = document.getElementById('menuModal');
 document.getElementById('menuBtn').onclick = () => menuModal.classList.add('open');
 document.getElementById('closeMenuBtn').onclick = () => menuModal.classList.remove('open');
@@ -1019,7 +1104,6 @@ document.getElementById('importInput').onchange = (e) => {
   e.target.value = '';
 };
 
-// Запуск приложения
 (async function init() {
   renderGrid();
   const saved = await loadFromDB();
