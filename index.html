@@ -226,6 +226,22 @@
     box-shadow: 0 0 16px rgba(255, 107, 0, 0.65);
   }
 
+  /* Маркер точки вставки при двойном тапе по полю */
+  .spawn-pin {
+    display: none;
+    position: absolute;
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: var(--select);
+    border: 2px solid #fff;
+    box-shadow: 0 0 0 6px rgba(56, 151, 255, 0.25);
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+    z-index: 48;
+  }
+  .spawn-pin.active { display: block; }
+
   /* Парящие элементы Freeform */
   .ff-item {
     position: absolute;
@@ -291,7 +307,7 @@
     border-radius: 22px;
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: 7px;
     box-shadow: 0 12px 32px rgba(0,0,0,0.6);
     z-index: 60;
   }
@@ -301,7 +317,7 @@
     color: var(--text);
     font-size: 13px;
     font-weight: 600;
-    padding: 8px 13px;
+    padding: 8px 12px;
     border-radius: 14px;
     display: flex;
     align-items: center;
@@ -407,6 +423,27 @@
     justify-content: space-between;
     align-items: center;
   }
+  .quick-choice-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-top: 4px;
+  }
+  .quick-choice-btn {
+    border: 1px solid rgba(255,255,255,0.12);
+    background: rgba(255,255,255,0.07);
+    color: var(--text);
+    padding: 16px 12px;
+    border-radius: 14px;
+    font-size: 14px;
+    font-weight: 600;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    cursor: pointer;
+  }
+  .quick-choice-btn:active { background: rgba(56, 151, 255, 0.25); border-color: var(--select); }
 </style>
 </head>
 <body>
@@ -440,6 +477,7 @@
       <div class="axis-progress" id="axisProgress"></div>
       <div id="gridLayer"></div>
       <div id="itemsLayer"></div>
+      <div class="spawn-pin" id="spawnPin"></div>
       <div class="beacon" id="beacon">
         <span class="beacon-ray-left"></span>
         <span class="beacon-core" id="beaconTime">00:00</span>
@@ -456,8 +494,30 @@
     🖼 Фото
     <input type="file" id="imageInput" accept="image/*" hidden>
   </label>
-  <button class="dock-btn" id="editBtn" style="display:none;">✎</button>
-  <button class="dock-btn danger" id="deleteBtn" style="display:none;">✕</button>
+  <button class="dock-btn" id="dupBtn" style="display:none;" title="Дублировать">❐</button>
+  <button class="dock-btn" id="editBtn" style="display:none;" title="Изменить">✎</button>
+  <button class="dock-btn danger" id="deleteBtn" style="display:none;" title="Удалить">✕</button>
+</div>
+
+<!-- Модалка быстрого выбора при двойном тапе по пустому месту -->
+<div class="modal-backdrop" id="spawnModal">
+  <div class="modal-card">
+    <h3 id="spawnModalTitle">Добавить в эту точку</h3>
+    <div class="quick-choice-row">
+      <button class="quick-choice-btn" id="spawnTextChoice">
+        <span style="font-size:20px;">Aa</span>
+        <span>Текст</span>
+      </button>
+      <label class="quick-choice-btn" style="margin:0;">
+        <span style="font-size:20px;">🖼</span>
+        <span>Картинку</span>
+        <input type="file" id="spawnImageInput" accept="image/*" hidden>
+      </label>
+    </div>
+    <div class="modal-actions">
+      <button class="btn-sec" id="cancelSpawnBtn" style="width:100%;">Отмена</button>
+    </div>
+  </div>
 </div>
 
 <!-- Модалка текста -->
@@ -515,9 +575,15 @@ let selectedId = null;
 let editingId = null;
 let selectedColor = '#F2F2F7';
 
-// Для отслеживания двойного тапа
+// Координаты вставки по двойному тапу на поле (null = стандартная вставка возле маячка)
+let pendingSpawnCoords = null;
+
+// Для отслеживания двойного тапа по элементам и по пустому полю
 let lastTapTime = 0;
 let lastTapId = null;
+let lastCanvasTapTime = 0;
+let lastCanvasTapX = 0;
+let lastCanvasTapY = 0;
 
 const COLORS = ['#F2F2F7', '#409CFF', '#FF7A1A', '#32D74B', '#BF5AF2', '#FF375F'];
 
@@ -585,6 +651,7 @@ const beaconTime = document.getElementById('beaconTime');
 const timeModeBtn = document.getElementById('timeModeBtn');
 const simBar = document.getElementById('simBar');
 const timeSlider = document.getElementById('timeSlider');
+const spawnPin = document.getElementById('spawnPin');
 
 canvas.style.width = CANVAS_W + 'px';
 canvas.style.height = CANVAS_H + 'px';
@@ -719,13 +786,13 @@ function renderItems() {
       isDragging = false;
       el.classList.remove('dragging');
 
-      // Проверка на двойной тап без сдвига
       if (!hasMoved) {
         const now = Date.now();
         if (lastTapId === item.id && (now - lastTapTime) < 340) {
           lastTapTime = 0;
           lastTapId = null;
           if (item.type === 'text') {
+            pendingSpawnCoords = null;
             openTextModal(item);
             return;
           }
@@ -744,7 +811,10 @@ function renderItems() {
     // Поддержка мыши и двойного клика на MacBook
     el.addEventListener('dblclick', (e) => {
       e.stopPropagation();
-      if (item.type === 'text') openTextModal(item);
+      if (item.type === 'text') {
+        pendingSpawnCoords = null;
+        openTextModal(item);
+      }
     });
 
     el.addEventListener('mousedown', (e) => {
@@ -840,19 +910,88 @@ function updateSelectionUI() {
 
 function updateDockButtons() {
   const sel = items.find(i => i.id === selectedId);
+  document.getElementById('dupBtn').style.display = sel ? 'flex' : 'none';
   document.getElementById('deleteBtn').style.display = sel ? 'flex' : 'none';
   document.getElementById('editBtn').style.display = (sel && sel.type === 'text') ? 'flex' : 'none';
 }
 
-// Снятие выделения по тапу на пустом месте
+// --- Перевод экранных координат в координаты холста ---
+function clientToCanvasCoords(clientX, clientY) {
+  const rect = viewport.getBoundingClientRect();
+  const viewX = clientX - rect.left;
+  const viewY = clientY - rect.top;
+  const sizerOffsetLeft = canvasSizer.offsetLeft;
+  const x = Math.max(12, Math.min(CANVAS_W - 60, (viewport.scrollLeft + viewX - sizerOffsetLeft) / zoom));
+  const y = Math.max(10, Math.min(CANVAS_H - 40, (viewport.scrollTop + viewY) / zoom));
+  return { x, y };
+}
+
+function triggerSpawnAt(x, y) {
+  pendingSpawnCoords = { x, y };
+  spawnPin.style.left = x + 'px';
+  spawnPin.style.top = y + 'px';
+  spawnPin.classList.add('active');
+
+  const approxMins = START_HOUR * 60 + Math.round(y / PX_PER_MIN);
+  document.getElementById('spawnModalTitle').textContent = `Добавить (~${formatMins(approxMins)})`;
+  document.getElementById('spawnModal').classList.add('open');
+}
+
+function clearSpawnState() {
+  pendingSpawnCoords = null;
+  spawnPin.classList.remove('active');
+  document.getElementById('spawnModal').classList.remove('open');
+}
+
+// Обработка тапов по пустому полю (снятие выделения + двойной тап для вставки)
+let emptyTouchStartX = 0;
+let emptyTouchStartY = 0;
+let emptyTouchMoved = false;
+
 viewport.addEventListener('touchstart', (e) => {
   if (e.touches.length === 1 && !e.target.closest('.ff-item')) {
+    emptyTouchStartX = e.touches[0].clientX;
+    emptyTouchStartY = e.touches[0].clientY;
+    emptyTouchMoved = false;
     if (selectedId) {
       selectedId = null;
       updateSelectionUI();
     }
   }
 });
+
+viewport.addEventListener('touchmove', (e) => {
+  if (e.touches.length === 1) {
+    if (Math.hypot(e.touches[0].clientX - emptyTouchStartX, e.touches[0].clientY - emptyTouchStartY) > 10) {
+      emptyTouchMoved = true;
+    }
+  }
+});
+
+viewport.addEventListener('touchend', (e) => {
+  if (e.touches.length === 0 && !emptyTouchMoved && !e.target.closest('.ff-item')) {
+    const now = Date.now();
+    const dist = Math.hypot(emptyTouchStartX - lastCanvasTapX, emptyTouchStartY - lastCanvasTapY);
+    if ((now - lastCanvasTapTime) < 340 && dist < 35) {
+      lastCanvasTapTime = 0;
+      const pt = clientToCanvasCoords(emptyTouchStartX, emptyTouchStartY);
+      triggerSpawnAt(pt.x, pt.y);
+    } else {
+      lastCanvasTapTime = now;
+      lastCanvasTapX = emptyTouchStartX;
+      lastCanvasTapY = emptyTouchStartY;
+    }
+  }
+});
+
+// Двойной клик мышью по пустому полю на MacBook
+viewport.addEventListener('dblclick', (e) => {
+  if (!e.target.closest('.ff-item')) {
+    const pt = clientToCanvasCoords(e.clientX, e.clientY);
+    triggerSpawnAt(pt.x, pt.y);
+  }
+});
+
 viewport.addEventListener('mousedown', (e) => {
   if (!e.target.closest('.ff-item') && selectedId) {
     selectedId = null;
@@ -860,7 +999,21 @@ viewport.addEventListener('mousedown', (e) => {
   }
 });
 
-// --- Плавный Pinch-to-Zoom с удержанием фокуса строго между двумя пальцами ---
+// Кнопки модалки быстрого добавления (по двойному тапу на холст)
+document.getElementById('cancelSpawnBtn').onclick = clearSpawnState;
+
+document.getElementById('spawnTextChoice').onclick = () => {
+  document.getElementById('spawnModal').classList.remove('open');
+  openTextModal(null);
+};
+
+document.getElementById('spawnImageInput').onchange = (e) => {
+  document.getElementById('spawnModal').classList.remove('open');
+  handleImageFileSelect(e.target.files[0]);
+  e.target.value = '';
+};
+
+// --- Плавный Pinch-to-Zoom с удержанием фокуса между пальцами ---
 let pinchStartDist = 0;
 let pinchStartZoom = 1.0;
 let pinchCanvasX = 0;
@@ -888,7 +1041,6 @@ viewport.addEventListener('touchstart', (e) => {
     const viewX = mid.x - rect.left;
     const viewY = mid.y - rect.top;
 
-    // Запоминаем точку на самом холсте прямо под центром щипка
     const sizerOffsetLeft = canvasSizer.offsetLeft;
     pinchCanvasX = (viewport.scrollLeft + viewX - sizerOffsetLeft) / zoom;
     pinchCanvasY = (viewport.scrollTop + viewY) / zoom;
@@ -906,7 +1058,6 @@ viewport.addEventListener('touchmove', (e) => {
     const viewX = mid.x - rect.left;
     const viewY = mid.y - rect.top;
 
-    // Корректируем прокрутку так, чтобы точка под пальцами оставалась на месте
     const sizerOffsetLeft = canvasSizer.offsetLeft;
     viewport.scrollLeft = pinchCanvasX * zoom + sizerOffsetLeft - viewX;
     viewport.scrollTop = pinchCanvasY * zoom - viewY;
@@ -982,6 +1133,23 @@ document.getElementById('backToLiveBtn').onclick = () => {
   centerViewOnBeacon(true);
 };
 
+// Дублирование выбранного элемента (текста или фото)
+document.getElementById('dupBtn').onclick = () => {
+  const orig = items.find(i => i.id === selectedId);
+  if (!orig) return;
+  const copy = {
+    ...orig,
+    id: String(Date.now()),
+    x: Math.min(CANVAS_W - 60, orig.x + 18),
+    y: Math.min(CANVAS_H - 40, orig.y + 28)
+  };
+  items.push(copy);
+  selectedId = copy.id;
+  saveToDB();
+  renderItems();
+};
+
+// Удаление элемента
 document.getElementById('deleteBtn').onclick = () => {
   items = items.filter(i => i.id !== selectedId);
   selectedId = null;
@@ -1016,12 +1184,25 @@ function renderSwatches() {
   });
 }
 
-document.getElementById('addTextBtn').onclick = () => openTextModal(null);
+document.getElementById('addTextBtn').onclick = () => {
+  pendingSpawnCoords = null;
+  spawnPin.classList.remove('active');
+  openTextModal(null);
+};
+
 document.getElementById('editBtn').onclick = () => {
   const item = items.find(i => i.id === selectedId);
-  if (item) openTextModal(item);
+  if (item) {
+    pendingSpawnCoords = null;
+    openTextModal(item);
+  }
 };
-document.getElementById('cancelModal').onclick = () => textModal.classList.remove('open');
+
+document.getElementById('cancelModal').onclick = () => {
+  textModal.classList.remove('open');
+  clearSpawnState();
+};
+
 document.getElementById('saveModal').onclick = () => {
   const val = textInput.value.trim();
   if (val) {
@@ -1029,20 +1210,26 @@ document.getElementById('saveModal').onclick = () => {
       const it = items.find(i => i.id === editingId);
       if (it) { it.text = val; it.color = selectedColor; it.bold = boldCheck.checked; }
     } else {
-      const yPos = Math.max(20, (getActiveMinutes() - START_HOUR * 60) * PX_PER_MIN + 24);
+      const spawnX = pendingSpawnCoords ? pendingSpawnCoords.x : 300;
+      const spawnY = pendingSpawnCoords
+        ? pendingSpawnCoords.y
+        : Math.max(20, (getActiveMinutes() - START_HOUR * 60) * PX_PER_MIN + 24);
       const id = String(Date.now());
-      items.push({ id, type: 'text', text: val, x: 300, y: yPos, size: 16, color: selectedColor, bold: boldCheck.checked });
+      items.push({ id, type: 'text', text: val, x: spawnX, y: spawnY, size: 16, color: selectedColor, bold: boldCheck.checked });
       selectedId = id;
     }
     saveToDB();
     renderItems();
   }
   textModal.classList.remove('open');
+  clearSpawnState();
 };
 
-document.getElementById('imageInput').onchange = (e) => {
-  const file = e.target.files[0];
-  if (!file) return;
+function handleImageFileSelect(file) {
+  if (!file) {
+    clearSpawnState();
+    return;
+  }
   const reader = new FileReader();
   reader.onload = (ev) => {
     const img = new Image();
@@ -1055,16 +1242,26 @@ document.getElementById('imageInput').onchange = (e) => {
       c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
       const compressedData = c.toDataURL('image/jpeg', 0.82);
 
-      const yPos = Math.max(20, (getActiveMinutes() - START_HOUR * 60) * PX_PER_MIN + 24);
+      const spawnX = pendingSpawnCoords ? pendingSpawnCoords.x : 110;
+      const spawnY = pendingSpawnCoords
+        ? pendingSpawnCoords.y
+        : Math.max(20, (getActiveMinutes() - START_HOUR * 60) * PX_PER_MIN + 24);
       const id = String(Date.now());
-      items.push({ id, type: 'image', src: compressedData, x: 110, y: yPos, width: 100 });
+      items.push({ id, type: 'image', src: compressedData, x: spawnX, y: spawnY, width: 100 });
       selectedId = id;
+      clearSpawnState();
       saveToDB();
       renderItems();
     };
     img.src = ev.target.result;
   };
   reader.readAsDataURL(file);
+}
+
+document.getElementById('imageInput').onchange = (e) => {
+  pendingSpawnCoords = null;
+  spawnPin.classList.remove('active');
+  handleImageFileSelect(e.target.files[0]);
   e.target.value = '';
 };
 
