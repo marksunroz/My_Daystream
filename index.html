@@ -6,11 +6,8 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="DayStream">
-
-<!-- Вшитая весёлая иконка для iOS и macOS PWA (скруглённый Apple-формат без фона) -->
-<link rel="apple-touch-icon" href="https://raw.githubusercontent.com/AI-Generated-Assets/images/main/daystream_pwa_icon.png">
-<link rel="icon" type="image/png" href="https://raw.githubusercontent.com/AI-Generated-Assets/images/main/daystream_pwa_icon.png">
-
+<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Cdefs%3E%3ClinearGradient id='bg' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%231E1E26'/%3E%3Cstop offset='100%25' stop-color='%230D0D12'/%3E%3C/linearGradient%3E%3ClinearGradient id='ring' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%23FF7A1A'/%3E%3Cstop offset='50%25' stop-color='%2332D74B'/%3E%3Cstop offset='100%25' stop-color='%23409CFF'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='180' height='180' fill='url(%23bg)'/%3E%3Ccircle cx='90' cy='96' r='54' fill='none' stroke='url(%23ring)' stroke-width='12'/%3E%3Ccircle cx='90' cy='96' r='44' fill='%23F5F5F7'/%3E%3Crect x='76' y='24' width='28' height='18' rx='9' fill='%23FF6B00'/%3E%3Ccircle cx='90' cy='31' r='5' fill='%23FFD60A'/%3E%3Ccircle cx='75' cy='90' r='5' fill='%231C1C22'/%3E%3Ccircle cx='105' cy='90' r='5' fill='%231C1C22'/%3E%3Cpath d='M78 106 Q90 118 102 106' fill='none' stroke='%23FF375F' stroke-width='5' stroke-linecap='round'/%3E%3Cline x1='90' y1='96' x2='90' y2='64' stroke='%23FF6B00' stroke-width='5' stroke-linecap='round'/%3E%3Ccircle cx='34' cy='54' r='6' fill='%23FFD60A'/%3E%3Ccircle cx='148' cy='58' r='6' fill='%23409CFF'/%3E%3C/svg%3E">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='40' fill='%23141418'/%3E%3Ccircle cx='90' cy='96' r='54' fill='none' stroke='%23FF6B00' stroke-width='12'/%3E%3Ccircle cx='90' cy='96' r='44' fill='%23F5F5F7'/%3E%3Crect x='76' y='24' width='28' height='18' rx='9' fill='%23FF6B00'/%3E%3Ccircle cx='75' cy='90' r='5' fill='%231C1C22'/%3E%3Ccircle cx='105' cy='90' r='5' fill='%231C1C22'/%3E%3Cpath d='M78 106 Q90 118 102 106' fill='none' stroke='%23FF375F' stroke-width='5' stroke-linecap='round'/%3E%3C/svg%3E">
 <title>DayStream — Поток дня</title>
 <style>
   :root {
@@ -43,8 +40,6 @@
     display: flex;
     flex-direction: column;
   }
-
-  /* Чёткая плотная верхняя панель с отступом под Dynamic Island */
   .topbar {
     background: var(--header-bg);
     border-bottom: 1px solid rgba(255,255,255,0.1);
@@ -78,17 +73,9 @@
     background: #7C7C86;
     transition: background 0.3s, box-shadow 0.3s;
   }
-  .sync-dot.ok {
-    background: #32D74B;
-    box-shadow: 0 0 8px rgba(50, 215, 75, 0.7);
-  }
-  .sync-dot.busy {
-    background: #FFD60A;
-    box-shadow: 0 0 8px rgba(255, 214, 10, 0.7);
-  }
-  .sync-dot.err {
-    background: #FF453A;
-  }
+  .sync-dot.ok { background: #32D74B; box-shadow: 0 0 8px rgba(50, 215, 75, 0.7); }
+  .sync-dot.busy { background: #FFD60A; box-shadow: 0 0 8px rgba(255, 214, 10, 0.7); }
+  .sync-dot.err { background: #FF453A; }
   .live-pill {
     display: flex;
     align-items: center;
@@ -115,11 +102,7 @@
     background: currentColor;
     box-shadow: 0 0 8px currentColor;
   }
-  .top-actions {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-  }
+  .top-actions { display: flex; align-items: center; gap: 6px; }
   .icon-btn {
     border: none;
     background: rgba(255,255,255,0.1);
@@ -131,8 +114,6 @@
     cursor: pointer;
   }
   .icon-btn:active { background: rgba(255,255,255,0.2); }
-
-  /* Слайдер предпросмотра времени */
   .sim-bar {
     display: none;
     align-items: center;
@@ -142,23 +123,14 @@
     padding-top: 2px;
   }
   .sim-bar.open { display: flex; }
-  .sim-bar input[type="range"] {
-    flex: 1;
-    accent-color: var(--select);
-    height: 4px;
-  }
-
-  /* Область прокрутки холста */
+  .sim-bar input[type="range"] { flex: 1; accent-color: var(--select); height: 4px; }
   .viewport {
     flex: 1;
     overflow: auto;
     position: relative;
     -webkit-overflow-scrolling: touch;
   }
-  .canvas-sizer {
-    position: relative;
-    margin: 0 auto;
-  }
+  .canvas-sizer { position: relative; margin: 0 auto; }
   .canvas-wrapper {
     position: absolute;
     left: 0;
@@ -168,8 +140,6 @@
     background-image: radial-gradient(var(--grid) 1.2px, transparent 1.2px);
     background-size: 20px 20px;
   }
-
-  /* Центральная вертикальная шкала времени */
   .axis-line {
     position: absolute;
     left: 50%;
@@ -214,8 +184,6 @@
     border-radius: 6px;
     border: 1px solid rgba(255,255,255,0.06);
   }
-
-  /* Живой центральный маячок */
   .beacon {
     position: absolute;
     left: 0;
@@ -250,8 +218,6 @@
     border-radius: 99px;
     box-shadow: 0 0 16px rgba(255, 107, 0, 0.65);
   }
-
-  /* Маркер точки вставки при двойном тапе по полю */
   .spawn-pin {
     display: none;
     position: absolute;
@@ -266,8 +232,6 @@
     z-index: 48;
   }
   .spawn-pin.active { display: block; }
-
-  /* Парящие элементы Freeform */
   .ff-item {
     position: absolute;
     padding: 8px;
@@ -276,9 +240,7 @@
     transition: opacity 0.25s;
     touch-action: pan-x pan-y;
   }
-  .ff-item.passed {
-    opacity: 0.36;
-  }
+  .ff-item.passed { opacity: 0.36; }
   .ff-item.selected {
     outline: 1.5px solid var(--select);
     border-radius: 8px;
@@ -286,10 +248,7 @@
     z-index: 40 !important;
     touch-action: none;
   }
-  .ff-item.dragging {
-    opacity: 0.95 !important;
-    z-index: 45 !important;
-  }
+  .ff-item.dragging { opacity: 0.95 !important; z-index: 45 !important; }
   .ff-text {
     white-space: pre-wrap;
     line-height: 1.22;
@@ -297,11 +256,7 @@
     pointer-events: none;
     max-width: 210px;
   }
-  .ff-img {
-    display: block;
-    pointer-events: none;
-    border-radius: 8px;
-  }
+  .ff-img { display: block; pointer-events: none; border-radius: 8px; }
   .resize-handle {
     display: none;
     position: absolute;
@@ -315,11 +270,7 @@
     box-shadow: 0 2px 10px rgba(0,0,0,0.6);
     touch-action: none;
   }
-  .ff-item.selected .resize-handle {
-    display: block;
-  }
-
-  /* Нижняя плавающая панель инструментов */
+  .ff-item.selected .resize-handle { display: block; }
   .dock {
     position: fixed;
     bottom: max(16px, env(safe-area-inset-bottom));
@@ -352,8 +303,6 @@
   .dock-btn:active { background: rgba(255,255,255,0.22); }
   .dock-btn.primary { background: var(--accent); color: #fff; }
   .dock-btn.danger { background: rgba(255, 69, 58, 0.22); color: #FF6961; }
-
-  /* Модальные окна */
   .modal-backdrop {
     display: none;
     position: fixed;
@@ -390,26 +339,10 @@
     user-select: text;
     -webkit-user-select: text;
   }
-  .color-row {
-    display: flex;
-    gap: 10px;
-    margin: 14px 0;
-    align-items: center;
-  }
-  .swatch {
-    width: 28px;
-    height: 28px;
-    border-radius: 50%;
-    border: 2px solid transparent;
-    cursor: pointer;
-  }
+  .color-row { display: flex; gap: 10px; margin: 14px 0; align-items: center; }
+  .swatch { width: 28px; height: 28px; border-radius: 50%; border: 2px solid transparent; cursor: pointer; }
   .swatch.active { border-color: #fff; transform: scale(1.14); }
-  .modal-actions {
-    display: flex;
-    justify-content: flex-end;
-    gap: 8px;
-    margin-top: 14px;
-  }
+  .modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 14px; }
   .btn-sec {
     border: none;
     background: rgba(255,255,255,0.1);
@@ -426,11 +359,7 @@
     border-radius: 11px;
     font-weight: 600;
   }
-  .menu-list {
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-  }
+  .menu-list { display: flex; flex-direction: column; gap: 8px; }
   .menu-item {
     width: 100%;
     text-align: left;
@@ -445,12 +374,7 @@
     justify-content: space-between;
     align-items: center;
   }
-  .quick-choice-row {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 10px;
-    margin-top: 4px;
-  }
+  .quick-choice-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 4px; }
   .quick-choice-btn {
     border: 1px solid rgba(255,255,255,0.12);
     background: rgba(255,255,255,0.07);
@@ -473,9 +397,9 @@
 <div class="topbar">
   <div class="topbar-row">
     <div class="brand">
-      <span class="sync-dot" id="syncDot" title="Статус облачной синхронизации"></span>
+      <span class="sync-dot" id="syncDot"></span>
       <span>Поток дня</span>
-      <button class="live-pill" id="timeModeBtn" title="Нажми для предпросмотра другого времени">
+      <button class="live-pill" id="timeModeBtn">
         <span class="dot-live"></span>
         <span id="timeDisplay">00:00</span>
       </button>
@@ -510,19 +434,17 @@
   </div>
 </div>
 
-<!-- Нижняя панель действий -->
 <div class="dock">
   <button class="dock-btn primary" id="addTextBtn">＋ Текст</button>
   <label class="dock-btn" style="margin:0;">
     🖼 Фото
     <input type="file" id="imageInput" accept="image/*" hidden>
   </label>
-  <button class="dock-btn" id="dupBtn" style="display:none;" title="Дублировать">❐</button>
-  <button class="dock-btn" id="editBtn" style="display:none;" title="Изменить">✎</button>
-  <button class="dock-btn danger" id="deleteBtn" style="display:none;" title="Удалить">✕</button>
+  <button class="dock-btn" id="dupBtn" style="display:none;">❐</button>
+  <button class="dock-btn" id="editBtn" style="display:none;">✎</button>
+  <button class="dock-btn danger" id="deleteBtn" style="display:none;">✕</button>
 </div>
 
-<!-- Модалка быстрого выбора при двойном тапе по пустому месту -->
 <div class="modal-backdrop" id="spawnModal">
   <div class="modal-card">
     <h3 id="spawnModalTitle">Добавить в эту точку</h3>
@@ -534,3 +456,799 @@
       <label class="quick-choice-btn" style="margin:0;">
         <span style="font-size:20px;">🖼</span>
         <span>Картинку</span>
+        <input type="file" id="spawnImageInput" accept="image/*" hidden>
+      </label>
+    </div>
+    <div class="modal-actions">
+      <button class="btn-sec" id="cancelSpawnBtn" style="width:100%;">Отмена</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="textModal">
+  <div class="modal-card">
+    <h3 id="modalTitle">Новый текст</h3>
+    <textarea id="textInput" placeholder="Напиши задачу или заметку..."></textarea>
+    <div class="color-row" id="colorSwatches"></div>
+    <label style="font-size:13px; display:flex; align-items:center; gap:8px; color:var(--muted);">
+      <input type="checkbox" id="boldCheck" checked> Жирный акцент
+    </label>
+    <div class="modal-actions">
+      <button class="btn-sec" id="cancelModal">Отмена</button>
+      <button class="btn-pri" id="saveModal">Готово</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="menuModal">
+  <div class="modal-card">
+    <h3>Синхронизация и масштаб</h3>
+    <div class="menu-list">
+      <button class="menu-item" id="forceSyncBtn">
+        <span>Обновить из облака сейчас</span>
+        <span>↻</span>
+      </button>
+      <button class="menu-item" id="exportBtn">
+        <span>Сохранить копию в файл (iCloud)</span>
+        <span>↗</span>
+      </button>
+      <label class="menu-item" style="margin:0;">
+        <span>Загрузить копию из файла</span>
+        <span>↙</span>
+        <input type="file" id="importInput" accept=".json,application/json" hidden>
+      </label>
+      <div style="display:flex; gap:8px; margin-top:4px;">
+        <button class="menu-item" id="zoomOutBtn" style="justify-content:center;">Зум −</button>
+        <button class="menu-item" id="zoomInBtn" style="justify-content:center;">Зум +</button>
+      </div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn-pri" id="closeMenuBtn" style="width:100%;">Закрыть</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const FIREBASE_URL = "https://daystream-syncc-default-rtdb.europe-west1.firebasedatabase.app/marks_stream_board_94.json";
+
+const START_HOUR = 7;
+const END_HOUR = 24;
+const PX_PER_MIN = 2.0;
+const CANVAS_W = 540;
+const CANVAS_H = (END_HOUR - START_HOUR) * 60 * PX_PER_MIN + 140;
+
+let zoom = 1.0;
+let isLive = true;
+let simMins = 600;
+let selectedId = null;
+let editingId = null;
+let selectedColor = '#F2F2F7';
+
+let pendingSpawnCoords = null;
+let lastTapTime = 0;
+let lastTapId = null;
+let lastCanvasTapTime = 0;
+let lastCanvasTapX = 0;
+let lastCanvasTapY = 0;
+
+let lastUpdatedAt = 0;
+let isSyncing = false;
+let isInteracting = false;
+
+const COLORS = ['#F2F2F7', '#409CFF', '#FF7A1A', '#32D74B', '#BF5AF2', '#FF375F'];
+
+const DEFAULT_ITEMS = [
+  { id: '1', type: 'text', text: 'Подъём + вода', x: 95, y: 20 * PX_PER_MIN, size: 15, color: '#32D74B', bold: true },
+  { id: '2', type: 'text', text: 'Завтрак', x: 305, y: 50 * PX_PER_MIN, size: 14, color: '#F2F2F7', bold: false },
+  { id: '3', type: 'text', text: 'СТУДИЯ', x: 120, y: 115 * PX_PER_MIN, size: 26, color: '#409CFF', bold: true },
+  { id: '4', type: 'text', text: '• лепка барельефа', x: 305, y: 125 * PX_PER_MIN, size: 13, color: '#F2F2F7', bold: false },
+  { id: '5', type: 'text', text: '• 3D печать деталей', x: 305, y: 150 * PX_PER_MIN, size: 13, color: '#F2F2F7', bold: false },
+  { id: '6', type: 'text', text: '• проверить компрессор', x: 90, y: 170 * PX_PER_MIN, size: 12, color: '#FF7A1A', bold: true },
+  { id: '7', type: 'text', text: 'Обед', x: 170, y: 330 * PX_PER_MIN, size: 17, color: '#BF5AF2', bold: true },
+  { id: '8', type: 'text', text: 'Ужин до 19:00', x: 305, y: 690 * PX_PER_MIN, size: 16, color: '#FF375F', bold: true },
+  { id: '9', type: 'text', text: 'Ч/Б экран + сон', x: 110, y: 840 * PX_PER_MIN, size: 14, color: '#7C7C86', bold: false }
+];
+
+let items = [];
+
+const syncDot = document.getElementById('syncDot');
+function setSyncStatus(state) {
+  syncDot.className = 'sync-dot ' + state;
+}
+
+const DB_NAME = 'DayStreamDB';
+const STORE_NAME = 'board';
+
+function openDB() {
+  return new Promise((resolve, reject) => {
+    const req = indexedDB.open(DB_NAME, 1);
+    req.onupgradeneeded = (e) => e.target.result.createObjectStore(STORE_NAME);
+    req.onsuccess = (e) => resolve(e.target.result);
+    req.onerror = (e) => reject(e.target.error);
+  });
+}
+
+async function saveLocalCache(payload) {
+  try {
+    const db = await openDB();
+    const tx = db.transaction(STORE_NAME, 'readwrite');
+    tx.objectStore(STORE_NAME).put(payload, 'sync_payload_v1');
+  } catch (err) {
+    localStorage.setItem('daystream_sync_backup', JSON.stringify(payload));
+  }
+}
+
+async function loadLocalCache() {
+  try {
+    const db = await openDB();
+    return new Promise((resolve) => {
+      const tx = db.transaction(STORE_NAME, 'readonly');
+      const req = tx.objectStore(STORE_NAME).get('sync_payload_v1');
+      req.onsuccess = () => resolve(req.result || null);
+      req.onerror = () => resolve(null);
+    });
+  } catch (err) {
+    return null;
+  }
+}
+
+async function pushToCloud() {
+  lastUpdatedAt = Date.now();
+  const payload = { items, updatedAt: lastUpdatedAt };
+  await saveLocalCache(payload);
+
+  setSyncStatus('busy');
+  isSyncing = true;
+  try {
+    const res = await fetch(FIREBASE_URL, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    });
+    setSyncStatus(res.ok ? 'ok' : 'err');
+  } catch (e) {
+    setSyncStatus('err');
+  } finally {
+    isSyncing = false;
+  }
+}
+
+async function pullFromCloud(isInitial = false) {
+  if (isSyncing || isInteracting) return;
+  try {
+    const res = await fetch(FIREBASE_URL + '?t=' + Date.now());
+    if (!res.ok) { setSyncStatus('err'); return; }
+    const remote = await res.json();
+    setSyncStatus('ok');
+
+    if (remote && Array.isArray(remote.items)) {
+      if ((remote.updatedAt || 0) > lastUpdatedAt) {
+        items = remote.items;
+        lastUpdatedAt = remote.updatedAt;
+        await saveLocalCache(remote);
+        renderItems();
+      }
+    } else if (isInitial && items.length > 0) {
+      await pushToCloud();
+    }
+  } catch (e) {
+    setSyncStatus('err');
+  }
+}
+
+const viewport = document.getElementById('viewport');
+const canvasSizer = document.getElementById('canvasSizer');
+const canvas = document.getElementById('canvas');
+const gridLayer = document.getElementById('gridLayer');
+const itemsLayer = document.getElementById('itemsLayer');
+const beacon = document.getElementById('beacon');
+const axisProgress = document.getElementById('axisProgress');
+const timeDisplay = document.getElementById('timeDisplay');
+const beaconTime = document.getElementById('beaconTime');
+const timeModeBtn = document.getElementById('timeModeBtn');
+const simBar = document.getElementById('simBar');
+const timeSlider = document.getElementById('timeSlider');
+const spawnPin = document.getElementById('spawnPin');
+
+canvas.style.width = CANVAS_W + 'px';
+canvas.style.height = CANVAS_H + 'px';
+canvasSizer.style.width = CANVAS_W + 'px';
+canvasSizer.style.height = CANVAS_H + 'px';
+
+function getNowMinutes() {
+  const d = new Date();
+  return d.getHours() * 60 + d.getMinutes() + d.getSeconds() / 60;
+}
+
+function getActiveMinutes() {
+  return isLive ? getNowMinutes() : simMins;
+}
+
+function formatMins(m) {
+  const clamped = Math.max(0, m);
+  const h = Math.floor(clamped / 60) % 24;
+  const min = Math.floor(clamped % 60);
+  return String(h).padStart(2, '0') + ':' + String(min).padStart(2, '0');
+}
+
+function renderGrid() {
+  gridLayer.innerHTML = '';
+  for (let h = START_HOUR; h <= END_HOUR; h++) {
+    const y = (h - START_HOUR) * 60 * PX_PER_MIN;
+    const row = document.createElement('div');
+    row.className = 'hour-mark';
+    row.style.top = (y - 9) + 'px';
+    row.innerHTML = `<span class="hour-guide-left"></span><span class="hour-badge">${String(h === 24 ? 0 : h).padStart(2, '0')}:00</span><span class="hour-guide-right"></span>`;
+    gridLayer.appendChild(row);
+  }
+}
+
+let lastMinuteRendered = -1;
+
+function updateTimeTick(forceRender = false) {
+  const activeMins = getActiveMinutes();
+  const clampedMins = Math.min(Math.max(activeMins, START_HOUR * 60), END_HOUR * 60);
+  const y = (clampedMins - START_HOUR * 60) * PX_PER_MIN;
+
+  beacon.style.top = y + 'px';
+  axisProgress.style.height = Math.max(0, y) + 'px';
+
+  const str = formatMins(activeMins);
+  timeDisplay.textContent = str;
+  beaconTime.textContent = str;
+
+  const wholeMin = Math.floor(activeMins);
+  if (forceRender || wholeMin !== lastMinuteRendered) {
+    lastMinuteRendered = wholeMin;
+    renderItems();
+  }
+}
+
+function renderItems() {
+  itemsLayer.innerHTML = '';
+  const activeMins = getActiveMinutes();
+  const beaconY = (activeMins - START_HOUR * 60) * PX_PER_MIN;
+
+  items.forEach(item => {
+    const isSel = item.id === selectedId;
+    const el = document.createElement('div');
+    el.className = 'ff-item' + (item.y < beaconY - 12 ? ' passed' : '') + (isSel ? ' selected' : '');
+    el.style.left = item.x + 'px';
+    el.style.top = item.y + 'px';
+
+    if (item.type === 'text') {
+      const span = document.createElement('div');
+      span.className = 'ff-text';
+      span.textContent = item.text;
+      span.style.fontSize = item.size + 'px';
+      span.style.color = item.color;
+      span.style.fontWeight = item.bold ? '700' : '400';
+      el.appendChild(span);
+    } else if (item.type === 'image') {
+      const img = document.createElement('img');
+      img.className = 'ff-img';
+      img.src = item.src;
+      img.style.width = item.width + 'px';
+      el.appendChild(img);
+    }
+
+    const handle = document.createElement('div');
+    handle.className = 'resize-handle';
+    el.appendChild(handle);
+
+    let isDragging = false;
+    let hasMoved = false;
+    let startX = 0, startY = 0, origX = 0, origY = 0;
+
+    el.addEventListener('touchstart', (e) => {
+      if (e.touches.length !== 1 || e.target === handle) return;
+      e.stopPropagation();
+      startX = e.touches[0].clientX;
+      startY = e.touches[0].clientY;
+      origX = item.x;
+      origY = item.y;
+      hasMoved = false;
+
+      if (selectedId === item.id) {
+        e.preventDefault();
+        isDragging = true;
+        isInteracting = true;
+        el.classList.add('dragging');
+      } else {
+        isDragging = false;
+      }
+    }, { passive: false });
+
+    el.addEventListener('touchmove', (e) => {
+      if (e.touches.length !== 1) return;
+      const rawDx = e.touches[0].clientX - startX;
+      const rawDy = e.touches[0].clientY - startY;
+      if (Math.hypot(rawDx, rawDy) > 6) hasMoved = true;
+
+      if (isDragging) {
+        e.stopPropagation();
+        e.preventDefault();
+        item.x = Math.max(10, Math.min(CANVAS_W - 40, origX + rawDx / zoom));
+        item.y = Math.max(0, Math.min(CANVAS_H - 30, origY + rawDy / zoom));
+        el.style.left = item.x + 'px';
+        el.style.top = item.y + 'px';
+      }
+    }, { passive: false });
+
+    el.addEventListener('touchend', (e) => {
+      if (isDragging) {
+        isDragging = false;
+        isInteracting = false;
+        el.classList.remove('dragging');
+        if (hasMoved) {
+          lastTapTime = 0;
+          lastTapId = null;
+          pushToCloud();
+          renderItems();
+          return;
+        }
+      }
+      if (!hasMoved) {
+        e.stopPropagation();
+        const now = Date.now();
+        if (selectedId !== item.id) {
+          selectedId = item.id;
+          lastTapTime = now;
+          lastTapId = item.id;
+          renderItems();
+        } else {
+          if (lastTapId === item.id && (now - lastTapTime) < 380 && item.type === 'text') {
+            lastTapTime = 0;
+            lastTapId = null;
+            pendingSpawnCoords = null;
+            openTextModal(item);
+          } else {
+            lastTapTime = now;
+            lastTapId = item.id;
+          }
+        }
+      }
+    });
+
+    el.addEventListener('dblclick', (e) => {
+      e.stopPropagation();
+      if (item.type === 'text') {
+        pendingSpawnCoords = null;
+        openTextModal(item);
+      }
+    });
+
+    el.addEventListener('mousedown', (e) => {
+      if (e.target === handle) return;
+      e.stopPropagation();
+      if (selectedId !== item.id) {
+        selectedId = item.id;
+        renderItems();
+        return;
+      }
+      isInteracting = true;
+      startX = e.clientX;
+      startY = e.clientY;
+      origX = item.x;
+      origY = item.y;
+      let movedMouse = false;
+
+      const onMouseMove = (ev) => {
+        const dx = ev.clientX - startX;
+        const dy = ev.clientY - startY;
+        if (Math.hypot(dx, dy) > 4) movedMouse = true;
+        item.x = Math.max(10, Math.min(CANVAS_W - 40, origX + dx / zoom));
+        item.y = Math.max(0, Math.min(CANVAS_H - 30, origY + dy / zoom));
+        el.style.left = item.x + 'px';
+        el.style.top = item.y + 'px';
+      };
+      const onMouseUp = () => {
+        isInteracting = false;
+        window.removeEventListener('mousemove', onMouseMove);
+        window.removeEventListener('mouseup', onMouseUp);
+        if (movedMouse) {
+          pushToCloud();
+          renderItems();
+        }
+      };
+      window.addEventListener('mousemove', onMouseMove);
+      window.addEventListener('mouseup', onMouseUp);
+    });
+
+    const startResize = (clientX) => {
+      const origSize = item.type === 'text' ? item.size : item.width;
+      return (curX) => {
+        const delta = (curX - clientX) / zoom;
+        if (item.type === 'text') {
+          item.size = Math.max(10, Math.min(54, origSize + delta * 0.16));
+          el.querySelector('.ff-text').style.fontSize = item.size + 'px';
+        } else {
+          item.width = Math.max(36, Math.min(280, origSize + delta));
+          el.querySelector('.ff-img').style.width = item.width + 'px';
+        }
+      };
+    };
+
+    handle.addEventListener('touchstart', (e) => {
+      e.stopPropagation();
+      e.preventDefault();
+      isInteracting = true;
+      const moveFn = startResize(e.touches[0].clientX);
+      const onTouchMove = (ev) => {
+        ev.stopPropagation();
+        ev.preventDefault();
+        if (ev.touches.length === 1) moveFn(ev.touches[0].clientX);
+      };
+      const onTouchEnd = () => {
+        isInteracting = false;
+        handle.removeEventListener('touchmove', onTouchMove);
+        handle.removeEventListener('touchend', onTouchEnd);
+        pushToCloud();
+      };
+      handle.addEventListener('touchmove', onTouchMove, { passive: false });
+      handle.addEventListener('touchend', onTouchEnd);
+    }, { passive: false });
+
+    handle.addEventListener('mousedown', (e) => {
+      e.stopPropagation();
+      isInteracting = true;
+      const moveFn = startResize(e.clientX);
+      const onMove = (ev) => moveFn(ev.clientX);
+      const onUp = () => {
+        isInteracting = false;
+        window.removeEventListener('mousemove', onMove);
+        window.removeEventListener('mouseup', onUp);
+        pushToCloud();
+      };
+      window.addEventListener('mousemove', onMove);
+      window.addEventListener('mouseup', onUp);
+    });
+
+    itemsLayer.appendChild(el);
+  });
+
+  updateDockButtons();
+}
+
+function updateDockButtons() {
+  const sel = items.find(i => i.id === selectedId);
+  document.getElementById('dupBtn').style.display = sel ? 'flex' : 'none';
+  document.getElementById('deleteBtn').style.display = sel ? 'flex' : 'none';
+  document.getElementById('editBtn').style.display = (sel && sel.type === 'text') ? 'flex' : 'none';
+}
+
+function clientToCanvasCoords(clientX, clientY) {
+  const rect = viewport.getBoundingClientRect();
+  const viewX = clientX - rect.left;
+  const viewY = clientY - rect.top;
+  const sizerOffsetLeft = canvasSizer.offsetLeft;
+  const x = Math.max(12, Math.min(CANVAS_W - 60, (viewport.scrollLeft + viewX - sizerOffsetLeft) / zoom));
+  const y = Math.max(10, Math.min(CANVAS_H - 40, (viewport.scrollTop + viewY) / zoom));
+  return { x, y };
+}
+
+function triggerSpawnAt(x, y) {
+  pendingSpawnCoords = { x, y };
+  spawnPin.style.left = x + 'px';
+  spawnPin.style.top = y + 'px';
+  spawnPin.classList.add('active');
+  const approxMins = START_HOUR * 60 + Math.round(y / PX_PER_MIN);
+  document.getElementById('spawnModalTitle').textContent = `Добавить (~${formatMins(approxMins)})`;
+  document.getElementById('spawnModal').classList.add('open');
+}
+
+function clearSpawnState() {
+  pendingSpawnCoords = null;
+  spawnPin.classList.remove('active');
+  document.getElementById('spawnModal').classList.remove('open');
+}
+
+let emptyTouchStartX = 0, emptyTouchStartY = 0, emptyTouchMoved = false, touchedOnItem = false;
+
+viewport.addEventListener('touchstart', (e) => {
+  if (e.touches.length === 1) {
+    emptyTouchStartX = e.touches[0].clientX;
+    emptyTouchStartY = e.touches[0].clientY;
+    emptyTouchMoved = false;
+    touchedOnItem = !!e.target.closest('.ff-item');
+  }
+});
+
+viewport.addEventListener('touchmove', (e) => {
+  if (e.touches.length === 1 && Math.hypot(e.touches[0].clientX - emptyTouchStartX, e.touches[0].clientY - emptyTouchStartY) > 8) {
+    emptyTouchMoved = true;
+  }
+});
+
+viewport.addEventListener('touchend', (e) => {
+  if (e.touches.length === 0 && !emptyTouchMoved && !touchedOnItem) {
+    if (selectedId) { selectedId = null; renderItems(); }
+    const now = Date.now();
+    const dist = Math.hypot(emptyTouchStartX - lastCanvasTapX, emptyTouchStartY - lastCanvasTapY);
+    if ((now - lastCanvasTapTime) < 340 && dist < 35) {
+      lastCanvasTapTime = 0;
+      const pt = clientToCanvasCoords(emptyTouchStartX, emptyTouchStartY);
+      triggerSpawnAt(pt.x, pt.y);
+    } else {
+      lastCanvasTapTime = now;
+      lastCanvasTapX = emptyTouchStartX;
+      lastCanvasTapY = emptyTouchStartY;
+    }
+  }
+});
+
+viewport.addEventListener('dblclick', (e) => {
+  if (!e.target.closest('.ff-item')) {
+    const pt = clientToCanvasCoords(e.clientX, e.clientY);
+    triggerSpawnAt(pt.x, pt.y);
+  }
+});
+
+viewport.addEventListener('mousedown', (e) => {
+  if (!e.target.closest('.ff-item') && selectedId) {
+    selectedId = null;
+    renderItems();
+  }
+});
+
+document.getElementById('cancelSpawnBtn').onclick = clearSpawnState;
+document.getElementById('spawnTextChoice').onclick = () => {
+  document.getElementById('spawnModal').classList.remove('open');
+  openTextModal(null);
+};
+document.getElementById('spawnImageInput').onchange = (e) => {
+  document.getElementById('spawnModal').classList.remove('open');
+  handleImageFileSelect(e.target.files[0]);
+  e.target.value = '';
+};
+
+let pinchStartDist = 0, pinchStartZoom = 1.0, pinchCanvasX = 0, pinchCanvasY = 0;
+
+function getTouchDist(t) { return Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY); }
+function getTouchMidpoint(t) { return { x: (t[0].clientX + t[1].clientX) / 2, y: (t[0].clientY + t[1].clientY) / 2 }; }
+
+viewport.addEventListener('touchstart', (e) => {
+  if (e.touches.length === 2) {
+    e.preventDefault();
+    pinchStartDist = getTouchDist(e.touches);
+    pinchStartZoom = zoom;
+    const rect = viewport.getBoundingClientRect();
+    const mid = getTouchMidpoint(e.touches);
+    const sizerOffsetLeft = canvasSizer.offsetLeft;
+    pinchCanvasX = (viewport.scrollLeft + (mid.x - rect.left) - sizerOffsetLeft) / zoom;
+    pinchCanvasY = (viewport.scrollTop + (mid.y - rect.top)) / zoom;
+  }
+}, { passive: false });
+
+viewport.addEventListener('touchmove', (e) => {
+  if (e.touches.length === 2 && pinchStartDist > 0) {
+    e.preventDefault();
+    applyZoom(pinchStartZoom * (getTouchDist(e.touches) / pinchStartDist));
+    const rect = viewport.getBoundingClientRect();
+    const mid = getTouchMidpoint(e.touches);
+    const sizerOffsetLeft = canvasSizer.offsetLeft;
+    viewport.scrollLeft = pinchCanvasX * zoom + sizerOffsetLeft - (mid.x - rect.left);
+    viewport.scrollTop = pinchCanvasY * zoom - (mid.y - rect.top);
+  }
+}, { passive: false });
+
+viewport.addEventListener('touchend', (e) => { if (e.touches.length < 2) pinchStartDist = 0; });
+
+function applyZoom(newZoom) {
+  zoom = Math.max(0.55, Math.min(2.4, newZoom));
+  canvas.style.transform = `scale(${zoom})`;
+  canvasSizer.style.width = (CANVAS_W * zoom) + 'px';
+  canvasSizer.style.height = (CANVAS_H * zoom) + 'px';
+  document.getElementById('zoomReset').textContent = Math.round(zoom * 100) + '%';
+}
+
+function zoomAroundViewportCenter(targetZoom) {
+  const rect = viewport.getBoundingClientRect();
+  const cX = (viewport.scrollLeft + rect.width / 2 - canvasSizer.offsetLeft) / zoom;
+  const cY = (viewport.scrollTop + rect.height / 2) / zoom;
+  applyZoom(targetZoom);
+  viewport.scrollLeft = cX * zoom + canvasSizer.offsetLeft - rect.width / 2;
+  viewport.scrollTop = cY * zoom - rect.height / 2;
+}
+
+document.getElementById('zoomReset').onclick = () => zoomAroundViewportCenter(1.0);
+document.getElementById('zoomInBtn').onclick = () => zoomAroundViewportCenter(zoom + 0.2);
+document.getElementById('zoomOutBtn').onclick = () => zoomAroundViewportCenter(zoom - 0.2);
+
+function centerViewOnBeacon(smooth = true) {
+  const y = Math.max(0, (getActiveMinutes() - START_HOUR * 60) * PX_PER_MIN * zoom);
+  viewport.scrollTo({
+    left: Math.max(0, (CANVAS_W * zoom - viewport.clientWidth) / 2),
+    top: Math.max(0, y - viewport.clientHeight * 0.35),
+    behavior: smooth ? 'smooth' : 'auto'
+  });
+}
+
+document.getElementById('centerBeaconBtn').onclick = () => centerViewOnBeacon(true);
+
+timeModeBtn.onclick = () => {
+  simBar.classList.toggle('open');
+  if (simBar.classList.contains('open') && isLive) {
+    isLive = false;
+    simMins = Math.min(1435, Math.max(420, Math.floor(getNowMinutes())));
+    timeSlider.value = simMins;
+    timeModeBtn.classList.add('sim');
+    updateTimeTick(true);
+  }
+};
+
+timeSlider.oninput = (e) => {
+  isLive = false;
+  timeModeBtn.classList.add('sim');
+  simMins = Number(e.target.value);
+  updateTimeTick(true);
+};
+
+document.getElementById('backToLiveBtn').onclick = () => {
+  isLive = true;
+  timeModeBtn.classList.remove('sim');
+  simBar.classList.remove('open');
+  updateTimeTick(true);
+  centerViewOnBeacon(true);
+};
+
+document.getElementById('dupBtn').onclick = () => {
+  const orig = items.find(i => i.id === selectedId);
+  if (!orig) return;
+  const copy = { ...orig, id: String(Date.now()), x: Math.min(CANVAS_W - 60, orig.x + 18), y: Math.min(CANVAS_H - 40, orig.y + 28) };
+  items.push(copy);
+  selectedId = copy.id;
+  pushToCloud();
+  renderItems();
+};
+
+document.getElementById('deleteBtn').onclick = () => {
+  items = items.filter(i => i.id !== selectedId);
+  selectedId = null;
+  pushToCloud();
+  renderItems();
+};
+
+const textModal = document.getElementById('textModal');
+const textInput = document.getElementById('textInput');
+const boldCheck = document.getElementById('boldCheck');
+
+function openTextModal(item = null) {
+  editingId = item ? item.id : null;
+  document.getElementById('modalTitle').textContent = item ? 'Изменить текст' : 'Новый текст';
+  textInput.value = item ? item.text : '';
+  selectedColor = item ? item.color : '#F2F2F7';
+  boldCheck.checked = item ? item.bold : true;
+  renderSwatches();
+  textModal.classList.add('open');
+  setTimeout(() => textInput.focus(), 60);
+}
+
+function renderSwatches() {
+  const box = document.getElementById('colorSwatches');
+  box.innerHTML = '';
+  COLORS.forEach(c => {
+    const s = document.createElement('div');
+    s.className = 'swatch' + (c === selectedColor ? ' active' : '');
+    s.style.background = c;
+    s.onclick = () => { selectedColor = c; renderSwatches(); };
+    box.appendChild(s);
+  });
+}
+
+document.getElementById('addTextBtn').onclick = () => { pendingSpawnCoords = null; spawnPin.classList.remove('active'); openTextModal(null); };
+document.getElementById('editBtn').onclick = () => { const item = items.find(i => i.id === selectedId); if (item) { pendingSpawnCoords = null; openTextModal(item); } };
+document.getElementById('cancelModal').onclick = () => { textModal.classList.remove('open'); clearSpawnState(); };
+
+document.getElementById('saveModal').onclick = () => {
+  const val = textInput.value.trim();
+  if (val) {
+    if (editingId) {
+      const it = items.find(i => i.id === editingId);
+      if (it) { it.text = val; it.color = selectedColor; it.bold = boldCheck.checked; }
+    } else {
+      const spawnX = pendingSpawnCoords ? pendingSpawnCoords.x : 300;
+      const spawnY = pendingSpawnCoords ? pendingSpawnCoords.y : Math.max(20, (getActiveMinutes() - START_HOUR * 60) * PX_PER_MIN + 24);
+      const id = String(Date.now());
+      items.push({ id, type: 'text', text: val, x: spawnX, y: spawnY, size: 16, color: selectedColor, bold: boldCheck.checked });
+      selectedId = id;
+    }
+    pushToCloud();
+    renderItems();
+  }
+  textModal.classList.remove('open');
+  clearSpawnState();
+};
+
+function handleImageFileSelect(file) {
+  if (!file) { clearSpawnState(); return; }
+  const reader = new FileReader();
+  reader.onload = (ev) => {
+    const img = new Image();
+    img.onload = () => {
+      const maxDim = 380;
+      const scale = Math.min(1, maxDim / Math.max(img.width, img.height));
+      const c = document.createElement('canvas');
+      c.width = img.width * scale;
+      c.height = img.height * scale;
+      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+      const compressedData = c.toDataURL('image/jpeg', 0.78);
+
+      const spawnX = pendingSpawnCoords ? pendingSpawnCoords.x : 110;
+      const spawnY = pendingSpawnCoords ? pendingSpawnCoords.y : Math.max(20, (getActiveMinutes() - START_HOUR * 60) * PX_PER_MIN + 24);
+      const id = String(Date.now());
+      items.push({ id, type: 'image', src: compressedData, x: spawnX, y: spawnY, width: 100 });
+      selectedId = id;
+      clearSpawnState();
+      pushToCloud();
+      renderItems();
+    };
+    img.src = ev.target.result;
+  };
+  reader.readAsDataURL(file);
+}
+
+document.getElementById('imageInput').onchange = (e) => {
+  pendingSpawnCoords = null;
+  spawnPin.classList.remove('active');
+  handleImageFileSelect(e.target.files[0]);
+  e.target.value = '';
+};
+
+const menuModal = document.getElementById('menuModal');
+document.getElementById('menuBtn').onclick = () => menuModal.classList.add('open');
+document.getElementById('closeMenuBtn').onclick = () => menuModal.classList.remove('open');
+document.getElementById('forceSyncBtn').onclick = async () => { await pullFromCloud(false); menuModal.classList.remove('open'); };
+
+document.getElementById('exportBtn').onclick = () => {
+  const blob = new Blob([JSON.stringify(items)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'daystream-board.json';
+  a.click();
+  URL.revokeObjectURL(url);
+};
+
+document.getElementById('importInput').onchange = (e) => {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = (ev) => {
+    try {
+      const parsed = JSON.parse(ev.target.result);
+      if (Array.isArray(parsed)) {
+        items = parsed;
+        selectedId = null;
+        pushToCloud();
+        renderItems();
+        menuModal.classList.remove('open');
+      }
+    } catch (err) {
+      alert('Не удалось прочитать файл резервной копии.');
+    }
+  };
+  reader.readAsText(file);
+  e.target.value = '';
+};
+
+(async function init() {
+  renderGrid();
+  const cached = await loadLocalCache();
+  if (cached && Array.isArray(cached.items) && cached.items.length > 0) {
+    items = cached.items;
+    lastUpdatedAt = cached.updatedAt || 0;
+  } else {
+    items = DEFAULT_ITEMS;
+    lastUpdatedAt = 0;
+  }
+  updateTimeTick(true);
+  setTimeout(() => centerViewOnBeacon(false), 60);
+
+  await pullFromCloud(true);
+  setInterval(() => pullFromCloud(false), 3500);
+  setInterval(() => { if (isLive) updateTimeTick(false); }, 5000);
+})();
+</script>
+</body>
+</html>
