@@ -254,7 +254,7 @@
     line-height: 1.22;
     letter-spacing: -0.01em;
     pointer-events: none;
-    max-width: 210px;
+    max-width: 240px;
   }
   .ff-img { display: block; pointer-events: none; border-radius: 8px; }
   .resize-handle {
@@ -495,7 +495,7 @@
       <label class="menu-item" style="margin:0;">
         <span>Загрузить копию из файла</span>
         <span>↙</span>
-        <input type="file" id="importInput" accept=".json,application/json" hidden>
+        <input type="file" id="importInput" hidden>
       </label>
       <div style="display:flex; gap:8px; margin-top:4px;">
         <button class="menu-item" id="zoomOutBtn" style="justify-content:center;">Зум −</button>
@@ -514,7 +514,9 @@ const FIREBASE_URL = "https://daystream-syncc-default-rtdb.europe-west1.firebase
 const START_HOUR = 7;
 const END_HOUR = 24;
 const PX_PER_MIN = 2.0;
-const CANVAS_W = 540;
+const CANVAS_W = 1600;
+const CANVAS_CENTER_X = CANVAS_W / 2;
+const LEGACY_SHIFT_X = 530;
 const CANVAS_H = (END_HOUR - START_HOUR) * 60 * PX_PER_MIN + 140;
 
 let zoom = 1.0;
@@ -538,18 +540,60 @@ let isInteracting = false;
 const COLORS = ['#F2F2F7', '#409CFF', '#FF7A1A', '#32D74B', '#BF5AF2', '#FF375F'];
 
 const DEFAULT_ITEMS = [
-  { id: '1', type: 'text', text: 'Подъём + вода', x: 95, y: 20 * PX_PER_MIN, size: 15, color: '#32D74B', bold: true },
-  { id: '2', type: 'text', text: 'Завтрак', x: 305, y: 50 * PX_PER_MIN, size: 14, color: '#F2F2F7', bold: false },
-  { id: '3', type: 'text', text: 'СТУДИЯ', x: 120, y: 115 * PX_PER_MIN, size: 26, color: '#409CFF', bold: true },
-  { id: '4', type: 'text', text: '• лепка барельефа', x: 305, y: 125 * PX_PER_MIN, size: 13, color: '#F2F2F7', bold: false },
-  { id: '5', type: 'text', text: '• 3D печать деталей', x: 305, y: 150 * PX_PER_MIN, size: 13, color: '#F2F2F7', bold: false },
-  { id: '6', type: 'text', text: '• проверить компрессор', x: 90, y: 170 * PX_PER_MIN, size: 12, color: '#FF7A1A', bold: true },
-  { id: '7', type: 'text', text: 'Обед', x: 170, y: 330 * PX_PER_MIN, size: 17, color: '#BF5AF2', bold: true },
-  { id: '8', type: 'text', text: 'Ужин до 19:00', x: 305, y: 690 * PX_PER_MIN, size: 16, color: '#FF375F', bold: true },
-  { id: '9', type: 'text', text: 'Ч/Б экран + сон', x: 110, y: 840 * PX_PER_MIN, size: 14, color: '#7C7C86', bold: false }
+  { id: '1', type: 'text', text: 'Подъём + вода', x: CANVAS_CENTER_X - 175, y: 20 * PX_PER_MIN, size: 15, color: '#32D74B', bold: true },
+  { id: '2', type: 'text', text: 'Завтрак', x: CANVAS_CENTER_X + 35, y: 50 * PX_PER_MIN, size: 14, color: '#F2F2F7', bold: false },
+  { id: '3', type: 'text', text: 'СТУДИЯ', x: CANVAS_CENTER_X - 150, y: 115 * PX_PER_MIN, size: 26, color: '#409CFF', bold: true },
+  { id: '4', type: 'text', text: '• лепка барельефа', x: CANVAS_CENTER_X + 35, y: 125 * PX_PER_MIN, size: 13, color: '#F2F2F7', bold: false },
+  { id: '5', type: 'text', text: '• 3D печать деталей', x: CANVAS_CENTER_X + 35, y: 150 * PX_PER_MIN, size: 13, color: '#F2F2F7', bold: false },
+  { id: '6', type: 'text', text: '• проверить компрессор', x: CANVAS_CENTER_X - 180, y: 170 * PX_PER_MIN, size: 12, color: '#FF7A1A', bold: true },
+  { id: '7', type: 'text', text: 'Обед', x: CANVAS_CENTER_X - 100, y: 330 * PX_PER_MIN, size: 17, color: '#BF5AF2', bold: true },
+  { id: '8', type: 'text', text: 'Ужин до 19:00', x: CANVAS_CENTER_X + 35, y: 690 * PX_PER_MIN, size: 16, color: '#FF375F', bold: true },
+  { id: '9', type: 'text', text: 'Ч/Б экран + сон', x: CANVAS_CENTER_X - 160, y: 840 * PX_PER_MIN, size: 14, color: '#7C7C86', bold: false }
 ];
 
 let items = [];
+
+// Умный нормализатор: принимает массивы, объекты {items:[...]}, colorHex и автоцентрирует старые узкие координаты
+function normalizeBoardItems(raw) {
+  let list = null;
+  if (Array.isArray(raw)) {
+    list = raw;
+  } else if (raw && typeof raw === 'object') {
+    if (Array.isArray(raw.items)) list = raw.items;
+    else if (Array.isArray(raw.data)) list = raw.data;
+    else if (Array.isArray(raw.schedule)) list = raw.schedule;
+    else {
+      const vals = Object.values(raw);
+      if (vals.length > 0 && vals.every(v => v && typeof v === 'object' && ('x' in v || 'y' in v))) {
+        list = vals;
+      }
+    }
+  }
+  if (!list || list.length === 0) return null;
+
+  const isLegacyNarrow = list.every(it => typeof it.x === 'number' && it.x >= 0 && it.x < 540);
+  const shiftX = isLegacyNarrow ? LEGACY_SHIFT_X : 0;
+
+  return list.map((it, idx) => {
+    const type = it.type || (it.src ? 'image' : 'text');
+    const base = {
+      id: String(it.id || (Date.now() + '_' + idx)),
+      type,
+      x: Math.max(12, Math.min(CANVAS_W - 60, Number(it.x ?? CANVAS_CENTER_X) + shiftX)),
+      y: Math.max(0, Math.min(CANVAS_H - 30, Number(it.y ?? 40)))
+    };
+    if (type === 'image') {
+      base.src = it.src || it.url || '';
+      base.width = Number(it.width || 110);
+    } else {
+      base.text = String(it.text ?? it.title ?? it.label ?? '');
+      base.size = Number(it.size || it.fontSize || 15);
+      base.color = it.color || it.colorHex || '#F2F2F7';
+      base.bold = Boolean(it.bold);
+    }
+    return base;
+  });
+}
 
 const syncDot = document.getElementById('syncDot');
 function setSyncStatus(state) {
@@ -572,9 +616,9 @@ async function saveLocalCache(payload) {
   try {
     const db = await openDB();
     const tx = db.transaction(STORE_NAME, 'readwrite');
-    tx.objectStore(STORE_NAME).put(payload, 'sync_payload_v1');
+    tx.objectStore(STORE_NAME).put(payload, 'sync_payload_v2');
   } catch (err) {
-    localStorage.setItem('daystream_sync_backup', JSON.stringify(payload));
+    localStorage.setItem('daystream_sync_backup_v2', JSON.stringify(payload));
   }
 }
 
@@ -583,8 +627,14 @@ async function loadLocalCache() {
     const db = await openDB();
     return new Promise((resolve) => {
       const tx = db.transaction(STORE_NAME, 'readonly');
-      const req = tx.objectStore(STORE_NAME).get('sync_payload_v1');
-      req.onsuccess = () => resolve(req.result || null);
+      const store = tx.objectStore(STORE_NAME);
+      const req = store.get('sync_payload_v2');
+      req.onsuccess = () => {
+        if (req.result) return resolve(req.result);
+        const legacyReq = store.get('sync_payload_v1');
+        legacyReq.onsuccess = () => resolve(legacyReq.result || null);
+        legacyReq.onerror = () => resolve(null);
+      };
       req.onerror = () => resolve(null);
     });
   } catch (err) {
@@ -594,7 +644,7 @@ async function loadLocalCache() {
 
 async function pushToCloud() {
   lastUpdatedAt = Date.now();
-  const payload = { items, updatedAt: lastUpdatedAt };
+  const payload = { items, updatedAt: lastUpdatedAt, canvasW: CANVAS_W };
   await saveLocalCache(payload);
 
   setSyncStatus('busy');
@@ -623,10 +673,17 @@ async function pullFromCloud(isInitial = false) {
 
     if (remote && Array.isArray(remote.items)) {
       if ((remote.updatedAt || 0) > lastUpdatedAt) {
-        items = remote.items;
-        lastUpdatedAt = remote.updatedAt;
-        await saveLocalCache(remote);
-        renderItems();
+        const normalized = normalizeBoardItems(remote.canvasW === CANVAS_W ? remote.items : remote.items);
+        if (normalized) {
+          items = normalized;
+          lastUpdatedAt = remote.updatedAt;
+          if (remote.canvasW !== CANVAS_W) {
+            await pushToCloud();
+          } else {
+            await saveLocalCache(remote);
+          }
+          renderItems();
+        }
       }
     } else if (isInitial && items.length > 0) {
       await pushToCloud();
@@ -863,7 +920,7 @@ function renderItems() {
           item.size = Math.max(10, Math.min(54, origSize + delta * 0.16));
           el.querySelector('.ff-text').style.fontSize = item.size + 'px';
         } else {
-          item.width = Math.max(36, Math.min(280, origSize + delta));
+          item.width = Math.max(36, Math.min(340, origSize + delta));
           el.querySelector('.ff-img').style.width = item.width + 'px';
         }
       };
@@ -1035,7 +1092,7 @@ viewport.addEventListener('touchmove', (e) => {
 viewport.addEventListener('touchend', (e) => { if (e.touches.length < 2) pinchStartDist = 0; });
 
 function applyZoom(newZoom) {
-  zoom = Math.max(0.55, Math.min(2.4, newZoom));
+  zoom = Math.max(0.45, Math.min(2.4, newZoom));
   canvas.style.transform = `scale(${zoom})`;
   canvasSizer.style.width = (CANVAS_W * zoom) + 'px';
   canvasSizer.style.height = (CANVAS_H * zoom) + 'px';
@@ -1147,7 +1204,7 @@ document.getElementById('saveModal').onclick = () => {
       const it = items.find(i => i.id === editingId);
       if (it) { it.text = val; it.color = selectedColor; it.bold = boldCheck.checked; }
     } else {
-      const spawnX = pendingSpawnCoords ? pendingSpawnCoords.x : 300;
+      const spawnX = pendingSpawnCoords ? pendingSpawnCoords.x : (CANVAS_CENTER_X + 35);
       const spawnY = pendingSpawnCoords ? pendingSpawnCoords.y : Math.max(20, (getActiveMinutes() - START_HOUR * 60) * PX_PER_MIN + 24);
       const id = String(Date.now());
       items.push({ id, type: 'text', text: val, x: spawnX, y: spawnY, size: 16, color: selectedColor, bold: boldCheck.checked });
@@ -1174,7 +1231,7 @@ function handleImageFileSelect(file) {
       c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
       const compressedData = c.toDataURL('image/jpeg', 0.78);
 
-      const spawnX = pendingSpawnCoords ? pendingSpawnCoords.x : 110;
+      const spawnX = pendingSpawnCoords ? pendingSpawnCoords.x : (CANVAS_CENTER_X - 150);
       const spawnY = pendingSpawnCoords ? pendingSpawnCoords.y : Math.max(20, (getActiveMinutes() - START_HOUR * 60) * PX_PER_MIN + 24);
       const id = String(Date.now());
       items.push({ id, type: 'image', src: compressedData, x: spawnX, y: spawnY, width: 100 });
@@ -1201,7 +1258,7 @@ document.getElementById('closeMenuBtn').onclick = () => menuModal.classList.remo
 document.getElementById('forceSyncBtn').onclick = async () => { await pullFromCloud(false); menuModal.classList.remove('open'); };
 
 document.getElementById('exportBtn').onclick = () => {
-  const blob = new Blob([JSON.stringify(items)], { type: 'application/json' });
+  const blob = new Blob([JSON.stringify(items, null, 2)], { type: 'application/json' });
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
   a.href = url;
@@ -1216,16 +1273,20 @@ document.getElementById('importInput').onchange = (e) => {
   const reader = new FileReader();
   reader.onload = (ev) => {
     try {
-      const parsed = JSON.parse(ev.target.result);
-      if (Array.isArray(parsed)) {
-        items = parsed;
+      const cleaned = String(ev.target.result || '').replace(/^\uFEFF/, '').trim();
+      const parsed = JSON.parse(cleaned);
+      const normalized = normalizeBoardItems(parsed);
+      if (normalized && normalized.length > 0) {
+        items = normalized;
         selectedId = null;
         pushToCloud();
         renderItems();
         menuModal.classList.remove('open');
+      } else {
+        alert('В файле не найдены элементы расписания.');
       }
     } catch (err) {
-      alert('Не удалось прочитать файл резервной копии.');
+      alert('Ошибка чтения JSON: проверь, что файл скопирован полностью.');
     }
   };
   reader.readAsText(file);
@@ -1235,8 +1296,9 @@ document.getElementById('importInput').onchange = (e) => {
 (async function init() {
   renderGrid();
   const cached = await loadLocalCache();
-  if (cached && Array.isArray(cached.items) && cached.items.length > 0) {
-    items = cached.items;
+  const normalizedCache = cached ? normalizeBoardItems(cached) : null;
+  if (normalizedCache && normalizedCache.length > 0) {
+    items = normalizedCache;
     lastUpdatedAt = cached.updatedAt || 0;
   } else {
     items = DEFAULT_ITEMS;
